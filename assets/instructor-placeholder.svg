@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="George Roat - Firefighter/Paramedic (Retired)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A2A4A"/><stop offset="1" stop-color="#C0392B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="360" r="150" fill="#FFFFFF" opacity="0.12"/>
+  <path d="M400 250 l22 60 66 10 -48 46 12 66 -58 -30 -58 30 12 -66 -48 -46 66 -10 z" fill="#FFFFFF" opacity="0.9"/>
+  <text x="400" y="620" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="46" font-weight="700">George Roat</text>
+  <text x="400" y="675" text-anchor="middle" fill="#FFFFFF" opacity="0.9" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="28">Firefighter/Paramedic (Retired)</text>
+  <text x="400" y="740" text-anchor="middle" fill="#FFFFFF" opacity="0.8" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="22">Veteran-Owned · HSI Certified · AHA-Aligned</text>
+  <text x="400" y="900" text-anchor="middle" fill="#FFFFFF" opacity="0.6" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="20">[Placeholder — replace with George's photo]</text>
+</svg>
