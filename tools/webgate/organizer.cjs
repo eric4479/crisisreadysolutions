@@ -3,10 +3,11 @@ const { chromium } = require('playwright');
 const base = process.env.DEMO || 'http://127.0.0.1:4379';
 (async () => {
   const browser = await chromium.launch();
+  const context = await browser.newContext();
   try {
     const errors = [];
     const newPage = async () => {
-      const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      const p = await context.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
       p.on('pageerror', e => errors.push(e.message));
       p.on('request', r => { if (r.method() !== 'GET') errors.push(r.method()); });
       p.setDefaultTimeout(4000);

@@ -26,15 +26,16 @@ import '../styles/planner.css';
         <p class="hint" aria-live="polite" id="size-help"></p>
         <p class="hint" id="cohort-help"></p>
         <p class="hint" id="fill-progress" aria-live="polite"></p>
-        <button class="btn outline" id="copy-invite" type="button" hidden>Copy invite link</button>No minimum to book. Add people until the session fills to about 12 — one trainer covers 12, two cover 24. Inviting a colleague takes one link.</p>
+        <button class="btn outline" id="copy-invite" type="button" hidden>Copy invite link</button>
+        <p class="hint">No minimum to book. Add people until the session fills to about 12 — one trainer covers 12, two cover 24. Inviting a colleague takes one link.</p>
         <label for="city">Training location</label>
         <select id="city" required><option value="">Choose a city</option>{regions.map(c => <option value={c.slug}>{c.name}</option>)}</select>
         <div class="dates">
           <label for="date">Preferred dates (Eastern time)</label>
           <div class="date-row">
             <input type="date" id="date" required aria-describedby="date-help"/>
-            <input type="date" id="date2" aria-describedby="date-help"/>
-            <input type="date" id="date3" aria-describedby="date-help"/>
+            <input type="date" id="date2" aria-label="Second preferred date" aria-describedby="date-help"/>
+            <input type="date" id="date3" aria-label="Third preferred date" aria-describedby="date-help"/>
           </div>
           <p class="hint" id="date-help">Add up to three dates. George confirms the schedule directly.</p>
         </div>
