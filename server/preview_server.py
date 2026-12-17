@@ -41,6 +41,10 @@ def db():
         id TEXT PRIMARY KEY, session_id TEXT NOT NULL, device TEXT, org TEXT, contact TEXT,
         email TEXT, phone TEXT, people INTEGER, amount_cents INTEGER, code TEXT,
         status TEXT NOT NULL DEFAULT 'pending', stripe_pi TEXT, created TEXT)""")
+    try:
+        conn.execute("ALTER TABLE bookings ADD COLUMN payment TEXT")
+    except sqlite3.OperationalError:
+        pass
     conn.execute("""CREATE TABLE IF NOT EXISTS codes (
         code TEXT PRIMARY KEY, percent INTEGER NOT NULL DEFAULT 0, min_people INTEGER NOT NULL DEFAULT 1,
         active INTEGER NOT NULL DEFAULT 1)""")
@@ -135,7 +139,7 @@ class Handler(SimpleHTTPRequestHandler):
             conn.close()
             out = []
             for row in rows:
-                item = dict(zip(("id", "session_id", "device", "org", "contact", "email", "phone", "people", "amount_cents", "code", "status", "stripe_pi", "created"), row))
+                item = dict(zip(("id", "session_id", "device", "org", "contact", "email", "phone", "people", "amount_cents", "code", "status", "stripe_pi", "created", "payment"), row))
                 item["session"] = self._session(item["session_id"])
                 out.append(item)
             return self._json(200, {"bookings": out})
@@ -148,7 +152,7 @@ class Handler(SimpleHTTPRequestHandler):
             conn.close()
             bookings = []
             for row in rows:
-                item = dict(zip(("id", "session_id", "device", "org", "contact", "email", "phone", "people", "amount_cents", "code", "status", "stripe_pi", "created"), row))
+                item = dict(zip(("id", "session_id", "device", "org", "contact", "email", "phone", "people", "amount_cents", "code", "status", "stripe_pi", "created", "payment"), row))
                 item["session"] = self._session(item["session_id"])
                 bookings.append(item)
             return self._json(200, {"bookings": bookings})
@@ -223,6 +227,7 @@ class Handler(SimpleHTTPRequestHandler):
         device, session_id = str(payload.get("device", "")), str(payload.get("session_id", ""))
         org, contact, email = str(payload.get("org", "")).strip(), str(payload.get("contact", "")).strip(), str(payload.get("email", "")).strip()
         people, code = payload.get("people"), str(payload.get("code", "")).strip().upper()
+        payment = str(payload.get("payment", "unpaid"))[:20] or "unpaid"
         if not DEVICE.match(device) or not UUID.match(session_id) or not org or "@" not in email or not isinstance(people, int) or not 1 <= people <= 12:
             return self._json(400, {"error": "missing or invalid fields"})
         conn = db()
@@ -249,7 +254,7 @@ class Handler(SimpleHTTPRequestHandler):
         subtotal = rate * people
         total = int(round(subtotal * (100 - discount) / 100))
         booking_id = str(uuid.uuid4())
-        conn.execute("INSERT INTO bookings (id, session_id, device, org, contact, email, phone, people, amount_cents, code, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')", (booking_id, session_id, device, org, contact, email, str(payload.get("phone", ""))[:40], people, total, code or None))
+        conn.execute("INSERT INTO bookings (id, session_id, device, org, contact, email, phone, people, amount_cents, code, status, payment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)", (booking_id, session_id, device, org, contact, email, str(payload.get("phone", ""))[:40], people, total, code or None, payment))
         conn.commit()
         conn.close()
         session_row = self._session(session_id)
@@ -257,7 +262,7 @@ class Handler(SimpleHTTPRequestHandler):
         if os.environ.get("STRIPE_SECRET_KEY"):
             checkout_url = self._stripe_checkout(booking_id, total, org, email)
         else:
-            send_email(email, "Your Crisis Ready Solutions request", f"Hi {contact},\n\nWe saved your request for {course} on {session_row['date']} at {session_row['time']} for {people} people. Estimate: ${total / 100:.2f}" + (f" (code {code} applied)" if code else "") + ".\n\nThis preview does not take payments yet. George will confirm the class and payment next.\n")
+            send_email(email, "Your Crisis Ready Solutions request", f"Hi {contact},\n\nWe saved your request for {course} on {session_row['date']} at {session_row['time']} for {people} people. Estimate: ${total / 100:.2f}" + (f" (code {code} applied)" if code else "") + ".\n\nPayment: pay by check or call (740) 334-7077 to arrange payment. George will confirm the class and payment next.\n")
         return self._json(201, {"id": booking_id, "amount_cents": total, "code": code or None, "checkout_url": checkout_url, "session": session_row})
 
     def _create_session(self):

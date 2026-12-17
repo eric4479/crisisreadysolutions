@@ -40,6 +40,7 @@ import { sites } from '../data/site';
           <label>People <input name="people" type="number" min="1" max="12" value="1" required /></label>
           <label>Discount code <input name="code" maxlength="20" placeholder="TEAM5" /></label>
         </div>
+        <label>How would you like to pay? <select name="payment"><option value="check">Check by mail</option><option value="phone">Phone</option><option value="invoice">Invoice</option></select></label>
         <button class="btn" type="submit">Request this class</button>
         <p class="hint" data-result role="status"></p>
       </form>
@@ -111,13 +112,14 @@ import { sites } from '../data/site';
             email: (form.elements.namedItem('email') as HTMLInputElement).value.trim(),
             phone: (form.elements.namedItem('phone') as HTMLInputElement).value.trim(),
             people: Number(people.value),
-            code: (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase()
+            code: (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase(),
+            payment: (form.elements.namedItem('payment') as HTMLSelectElement).value
           };
           try {
             const res = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Could not save your request');
-            result.textContent = `Saved. ${data.session.people ?? ''} Estimate: ${money(data.amount_cents)}` + (data.code ? ` (code ${data.code} applied)` : '') + '. ' + (data.checkout_url ? 'You will be redirected to secure checkout.' : 'Payment is not enabled in this preview; George will confirm payment and the instructor.');
+            result.textContent = `Saved. Estimate: ${money(data.amount_cents)}` + (data.code ? ` (code ${data.code} applied)` : '') + '. ' + (data.checkout_url ? 'You will be redirected to secure checkout.' : 'No online payment is taken yet: please pay by check or call (740) 334-7077 to arrange payment, and we will confirm the instructor and date.');
             if (data.checkout_url) window.location.assign(data.checkout_url);
           } catch (error) {
             result.textContent = (error as Error).message || 'Could not save your request.';

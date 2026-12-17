@@ -73,7 +73,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (!bookings.bookings?.length) b.textContent = 'No bookings yet.';
       for (const x of bookings.bookings ?? []) {
         const p = document.createElement('p');
-        p.textContent = `${x.org} · ${x.contact} · ${x.email} · ${x.people} people · $${(x.amount_cents / 100).toFixed(2)} · ${x.status} · code ${x.code || '—'}`;
+        p.textContent = `${x.org} · ${x.contact} · ${x.email} · ${x.people} people · $${(x.amount_cents / 100).toFixed(2)} · ${x.status} · ${x.payment || 'unpaid'} · code ${x.code || '—'}`;
         b.append(p);
       }
       status('Loaded.');
