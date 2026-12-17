@@ -59,7 +59,7 @@ function loadConfig() {
     const file = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
     cfg = mergeDeep(cfg, file);
   } catch (e) { /* no config */ }
-  cfg.siteDir = path.resolve(ROOT, arg("--dir", cfg.siteDir === "." ? "." : cfg.siteDir));
+  cfg.siteDir = arg("--dir", null) ? ROOT : path.resolve(process.cwd(), cfg.siteDir === "." ? "." : cfg.siteDir);
   return cfg;
 }
 function mergeDeep(a, b) {
