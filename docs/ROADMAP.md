@@ -16,6 +16,7 @@
 - "Run a group class" vs "Fill a seat in an open class"; progress text ("Invite 5 more…") and a copyable invite link with a tracked seat count.
 - No minimum enrollment: a session is never blocked on a threshold; capacity is 12 per trainer, 24 with two.
 - Dashboard cards render; renewal `.ics`, reminder set/clear and date changes verified by the organizer journey.
+- Plans persist server-side in SQLite per browser device id (`/api/plans`), with the dashboard updating through the same API.
 
 ## Phase 2 — Real scheduling, payments, accounts
 - Server endpoints per `SPEC.md §7` on Workers + D1 (schema in `SCHEMA.md §2`).

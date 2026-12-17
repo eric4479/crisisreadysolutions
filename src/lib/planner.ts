@@ -118,10 +118,10 @@ export function setupPlanner() {
     step(true);
   });
   $('back').onclick = () => step(false);
-  $('finish').onclick = () => {
+  $('finish').onclick = async () => {
     if (!plan) return;
-    try { store.save(plan); location.assign('/dashboard/?saved=' + plan.id); }
-    catch { $('error').textContent = 'Nothing was saved. Check your browser storage, or contact George directly.'; }
+    try { await store.save(plan); location.assign('/dashboard/?saved=' + plan.id); }
+    catch { $('error').textContent = 'Nothing was saved. Check your connection, or contact George directly.'; }
   };
   details.hidden = false;
   refresh();

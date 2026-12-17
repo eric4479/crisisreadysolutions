@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{
+  const b=await chromium.launch(); const ctx=await b.newContext(); const p=await ctx.newPage();
+  const f=id=>p.locator('#'+id);
+  await p.goto('http://127.0.0.1:4379/book/');
+  await f('people').fill('12'); await f('city').selectOption('mims'); await f('date').fill('2038-01-22');
+  await f('org').fill('Example Company'); await f('contact').fill('Dana Coordinator'); await f('email').fill('dana@example.com');
+  await f('review').click(); await f('finish').click();
+  await p.waitForURL('**/dashboard/**');
+  const device = await p.evaluate(() => localStorage.getItem('crs.device'));
+  console.log('device', device);
+  const get = async () => (await (await fetch('http://127.0.0.1:4379/api/plans?device=' + device)).json()).plans;
+  console.log('initial', (await get()).map(x => ({id: x.id, expiry: x.expiry})));
+  await p.locator('#plans article .expires').first().fill('2040-03-15');
+  await p.getByRole('button', { name: 'Set reminder' }).first().click();
+  await p.waitForTimeout(600);
+  console.log('after set', (await get()).map(x => ({expiry: x.expiry})));
+  await p.getByRole('button', { name: 'Clear reminder' }).first().click();
+  await p.waitForTimeout(600);
+  console.log('after clear', (await get()).map(x => ({expiry: x.expiry})));
+  console.log('feedback', JSON.stringify(await p.locator('#feedback').innerText().catch(()=>'')));
+  await b.close();
+})();

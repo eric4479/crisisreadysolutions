@@ -33,7 +33,7 @@
 ## Honest limits of this preview
 
 - Not indexed, not linked from the live site; it is a branch preview.
-- Demo data lives in the visitor's browser only and is never sent anywhere.
+- Saved plans are written to the preview server's SQLite database for that browser (device id), so they survive a reload. They are not sent to George and nothing is charged.
 - No analytics yet — traffic claims would be guesses.
 - There is no minimum to book. The planner shows how many more seats would fill a session to about 12 and offers a copyable invite link so an organizer can recruit colleagues.
 - Nothing on the site turns a single person away, and no class is held hostage to a threshold.

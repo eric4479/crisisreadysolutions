@@ -51,19 +51,69 @@ export function valid(plan:Plan) {
   if (typeof plan.route !== 'string' || !Object.hasOwn(routes, plan.route)) return false;
   return leadProblem(plan) === null;
 }
-// Demo storage. Contact details stay in this browser until the live form hands them to email/CRM.
+// Server-side persistence, keyed by a per-browser device id. The preview keeps
+// plans in SQLite so a saved class survives a reload; localStorage is only a
+// fallback when the API is unreachable (e.g. a static host without the server).
 const key = 'crs.demo.plans.v2';
-export const store = {
-  list(): Plan[] {
-    const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
-    if (!Array.isArray(saved) || !saved.every(valid)) throw new Error('Invalid local plans');
+const device = (() => {
+  try {
+    let saved = localStorage.getItem('crs.device');
+    if (!saved) { saved = crypto.randomUUID(); localStorage.setItem('crs.device', saved); }
     return saved;
+  } catch { return `anon-${Math.random().toString(36).slice(2)}`; }
+})();
+
+function readLocal(): Plan[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(saved) ? saved.filter(valid) : [];
+  } catch { return []; }
+}
+
+let cache: Plan[] | null = null;
+let hydrated: Promise<void> | null = null;
+
+export function ready(): Promise<void> {
+  if (!hydrated) hydrated = (async () => {
+    try {
+      const res = await fetch(`/api/plans?device=${encodeURIComponent(device)}`, { headers: { accept: 'application/json' } });
+      if (res.ok) {
+        const data = (await res.json()) as { plans?: Plan[] };
+        cache = Array.isArray(data.plans) ? data.plans.filter(valid) : readLocal();
+        return;
+      }
+    } catch { /* fall through to local copy */ }
+    cache = readLocal();
+  })();
+  return hydrated;
+}
+
+async function post(plan: Plan): Promise<void> {
+  const res = await fetch('/api/plans', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ device, plan })
+  });
+  if (!res.ok) throw new Error('Could not save to the server');
+}
+
+async function del(id: string): Promise<void> {
+  const res = await fetch(`/api/plans/${encodeURIComponent(id)}?device=${encodeURIComponent(device)}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Could not remove the plan');
+}
+
+export const store = {
+  async list(): Promise<Plan[]> {
+    await ready();
+    return cache ?? [];
   },
-  remove(id: string) {
-    localStorage.setItem(key, JSON.stringify(this.list().filter(p => p.id !== id)));
+  async save(plan: Plan): Promise<void> {
+    if (!valid(plan) || plan.dates.some(d => d <= today())) throw new Error('Invalid plan');
+    cache = [plan, ...(cache ?? []).filter(p => p.id !== plan.id)];
+    await post(plan);
   },
-  update(id: string, change: Partial<Pick<Plan, 'dates' | 'expiry'>>) {
-    const entries = this.list();
+  async update(id: string, change: Partial<Pick<Plan, 'dates' | 'expiry'>>): Promise<void> {
+    const entries = [...(cache ?? [])];
     const plan = entries.find(p => p.id === id);
     if (!plan) throw new Error('Record no longer exists');
     Object.assign(plan, change);
@@ -71,11 +121,11 @@ export const store = {
       if (!change.dates || change.dates.length < 1 || change.dates.some(d => !dayValid(d) || d <= today())) throw new Error('Invalid date');
     }
     if (!valid(plan)) throw new Error('Invalid plan');
-    localStorage.setItem(key, JSON.stringify(entries));
+    cache = entries;
+    await post(plan);
   },
-  save(plan: Plan) {
-    if (!valid(plan) || plan.dates.some(d => d <= today())) throw new Error('Invalid plan');
-    const entries = this.list().filter(p => p.id !== plan.id);
-    localStorage.setItem(key, JSON.stringify([plan, ...entries]));
+  async remove(id: string): Promise<void> {
+    cache = (cache ?? []).filter(p => p.id !== id);
+    await del(id);
   }
 };

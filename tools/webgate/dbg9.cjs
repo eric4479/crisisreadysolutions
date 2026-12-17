@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{
+  const b=await chromium.launch(); const ctx=await b.newContext(); const p=await ctx.newPage();
+  p.on('pageerror',e=>console.log('PAGEERROR',e.message));
+  const f=id=>p.locator('#'+id);
+  await p.goto('http://127.0.0.1:4379/book/');
+  await f('people').fill('12'); await f('city').selectOption('mims'); await f('date').fill('2038-01-22');
+  await f('org').fill('Example Company'); await f('contact').fill('Dana Coordinator'); await f('email').fill('dana@example.com');
+  await f('review').click(); await f('finish').click();
+  await p.waitForURL('**/dashboard/**');
+  console.log('cards:', await p.locator('#plans article').count());
+  await p.locator('#plans article .expires').first().fill('2040-03-15');
+  await p.getByRole('button', { name: 'Set reminder' }).first().click();
+  await p.waitForTimeout(500);
+  console.log('after set, reminder visible:', await p.locator('#plans article .reminder').first().isVisible().catch(()=>false));
+  await p.getByRole('button', { name: 'Clear reminder' }).first().click();
+  await p.waitForTimeout(800);
+  console.log('feedback:', JSON.stringify(await p.locator('#feedback').innerText().catch(()=>'')));
+  console.log('notice:', JSON.stringify(await p.locator('#notice').innerText().catch(()=>'')));
+  console.log('link visible:', await p.locator('#plans article .calendar').first().isVisible().catch(()=>false));
+  console.log('renewal hidden:', await p.locator('#plans article .renewal').first().isHidden().catch(()=>false));
+  await b.close();
+})();

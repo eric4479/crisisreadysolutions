@@ -2,19 +2,19 @@ import { courseById } from '../data/courses';
 import { calendar, reminderDate } from './reminders';
 import { cityName, showDate, store, today, type Plan } from './plans';
 
-export function dashboard() {
+export async function dashboard() {
   const plans = document.getElementById('plans')!;
   const notice = document.getElementById('notice')!;
   const template = document.querySelector<HTMLTemplateElement>('#entry')!;
   const live = () => new URLSearchParams(location.search).get('saved');
 
-  function render(message = '') {
+  async function render(message = '') {
     plans.replaceChildren();
     let records: Plan[];
-    try { records = store.list(); }
+    try { records = await store.list(); }
     catch { notice.textContent = 'Unable to read demo plans. Allow browser storage and refresh.'; return; }
     const saved = records.some(r => r.id === live());
-    notice.textContent = (message || (saved ? 'Plan saved. ' : '')) + 'Demo records only. Nothing is sent, reserved or charged.';
+    notice.textContent = (message || (saved ? 'Plan saved. ' : '')) + 'Saved to the preview database for this browser. Nothing is charged.';
     if (!records.length) { plans.textContent = 'No saved plans yet. Start with a course and your team details.'; return; }
 
     for (const plan of records) {
@@ -45,21 +45,21 @@ export function dashboard() {
         el('renewal').hidden = true;
       }
 
-      function perform(work: () => void, message: string) {
-        try { work(); render(message + ' '); notice.tabIndex = -1; notice.focus(); }
-        catch { el('feedback').textContent = 'Could not update the plan. Check the date, allow storage and refresh.'; }
+      async function perform(work: () => void | Promise<void>, message: string) {
+        try { await work(); await render(message + ' '); notice.tabIndex = -1; notice.focus(); }
+        catch { el('feedback').textContent = 'Could not update the plan. Check the connection and refresh.'; }
       }
       el('change').onclick = () => { el('reschedule').hidden = !el('reschedule').hidden; if (!el('reschedule').hidden) date.focus(); };
-      el('reschedule').onsubmit = (e) => { e.preventDefault(); perform(() => store.update(plan.id, { dates: [date.value] }), 'Preferred date updated.'); };
+      el('reschedule').onsubmit = async (e) => { e.preventDefault(); await perform(async () => store.update(plan.id, { dates: [date.value] }), 'Preferred date updated.'); };
       el('remove').onclick = () => { el('confirm').hidden = false; el('no').focus(); };
       el('no').onclick = () => { el('confirm').hidden = true; el('remove').focus(); };
-      el('yes').onclick = () => perform(() => store.remove(plan.id), 'Plan removed.');
-      el('renewal').onsubmit = (e) => { e.preventDefault(); perform(() => store.update(plan.id, { expiry: expiry.value }), 'Renewal reminder saved. Download it to add it to your calendar.'); };
-      el('clear').onclick = () => perform(() => store.update(plan.id, { expiry: undefined }), 'Local reminder cleared.');
+      el('yes').onclick = async () => { await perform(async () => store.remove(plan.id), 'Plan removed.'); }
+      el('renewal').onsubmit = async (e) => { e.preventDefault(); await perform(async () => store.update(plan.id, { expiry: expiry.value }), 'Renewal reminder saved. Download it to add it to your calendar.'); };
+      el('clear').onclick = async () => { await perform(async () => store.update(plan.id, { expiry: undefined }), 'Reminder cleared.'); }
       plans.append(row);
     }
   }
-  render();
-  window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
-  window.addEventListener('storage', () => render());
+  void render();
+  window.addEventListener('pageshow', (e) => { if (e.persisted) void render(); });
+  window.addEventListener('storage', () => void render());
 }

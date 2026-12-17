@@ -74,6 +74,14 @@ function mergeDeep(a, b) {
 function startServer(root) {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split("?")[0]);
+    if (p.startsWith("/api/")) {
+      const up = http.request({ host: "127.0.0.1", port: 4379, path: req.url, method: req.method }, (upRes) => {
+        res.writeHead(upRes.statusCode, upRes.headers);
+        upRes.pipe(res);
+      });
+      req.pipe(up);
+      return;
+    }
     if (p === "/") p = "/index.html";
     const filePath = path.join(root, path.normalize(p).replace(/^(\.\.[\/\\])+/, ""));
     if (!filePath.startsWith(root)) { res.writeHead(403); res.end("forbidden"); return; }

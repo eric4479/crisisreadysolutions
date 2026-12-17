@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');
+(async()=>{
+  const b=await chromium.launch(); const ctx=await b.newContext(); const p=await ctx.newPage();
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  const f=id=>p.locator('#'+id);
+  const base='https://preview.crisisreadysolutions.com';
+  await p.goto(base + '/book/');
+  await f('people').fill('12'); await f('city').selectOption('mims'); await f('date').fill('2038-06-14');
+  await f('org').fill('Public Check Co'); await f('contact').fill('Sam Organizer'); await f('email').fill('sam@example.com');
+  await f('review').click(); await f('finish').click();
+  await p.waitForURL('**/dashboard/**');
+  await p.waitForTimeout(800);
+  console.log('cards after save:', await p.locator('#plans article').count());
+  await p.reload();
+  await p.waitForTimeout(1200);
+  console.log('cards after reload:', await p.locator('#plans article').count());
+  console.log('text:', (await p.locator('main').innerText()).includes('Public Check Co'));
+  console.log('pageerrors:', errs);
+  await b.close();
+})();
