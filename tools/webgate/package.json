@@ -1,0 +1,13 @@
+{
+  "name": "webgate",
+  "version": "1.0.0",
+  "description": "Reusable CI gate: audits, checks, a11y (axe), links/assets, suggestions — and a pass/fail release gate for static websites.",
+  "private": true,
+  "scripts": {
+    "gate": "node webgate.js"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.0"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "siteDir": ".",
+  "pages": [],
+  "testMobile": true,
+  "failOn": {
+    "brokenAssets": true,
+    "brokenImages": true,
+    "missingAlt": true,
+    "missingDimensions": false,
+    "horizontalOverflow": true,
+    "missingTitle": true,
+    "missingMetaDescription": false,
+    "multipleH1": true,
+    "axeSeriousOrCritical": true
+  },
+  "axeTags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+  "excludePages": ["/privacy.html", "/terms.html"]
+}

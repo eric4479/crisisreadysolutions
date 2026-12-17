@@ -1,0 +1,46 @@
+name: Web CI / Release Gate
+
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webgate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Gate (audits + a11y + checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tools/webgate/package-lock.json
+
+      - name: Install gate deps
+        working-directory: tools/webgate
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: tools/webgate
+        run: npx playwright install --with-deps chromium
+
+      - name: Run web gate
+        run: node tools/webgate/webgate.js --dir . --out webgate-report
+
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgate-report
+          path: webgate-report/
+          if-no-files-found: warn
