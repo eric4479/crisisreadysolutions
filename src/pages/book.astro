@@ -21,7 +21,7 @@ import '../styles/planner.css';
         </select>
         <div class="pair">
           <div><label for="people">Participants</label><input type="number" inputmode="numeric" id="people" min="1" max="9999" required value={brand.people} aria-describedby="size-help"/></div>
-          <div><label for="trainers">Trainers traveling</label><select id="trainers" required>{trainers.map(t => <option value={t}>{t} trainer{t > 1 ? 's' : ''}</option>)}</select></div>
+          <div><label for="trainers">Trainers</label><select id="trainers" required disabled><option value="1">1 trainer (we assign)</option></select><p class="hint">We assign your instructor after we confirm the date.</p></div>
         </div>
         <p class="hint" aria-live="polite" id="size-help"></p>
         <p class="hint" id="cohort-help"></p>

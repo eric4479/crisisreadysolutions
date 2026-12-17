@@ -115,6 +115,30 @@ class Handler(SimpleHTTPRequestHandler):
                 item["spots"] = item["capacity"] - self._enrolled(item["id"])
                 sessions.append(item)
             return self._json(200, {"sessions": sessions})
+        if parsed.path in ("/api/admin/sessions", "/api/admin/bookings"):
+            token = parse_qs(parsed.query).get("token", [""])[0]
+            expected = os.environ.get("ADMIN_TOKEN", "")
+            if not expected or token != expected:
+                return self._json(401, {"error": "unauthorized"})
+            if parsed.path.endswith("sessions"):
+                conn = db()
+                rows = conn.execute("SELECT * FROM sessions ORDER BY date, time").fetchall()
+                conn.close()
+                out = []
+                for row in rows:
+                    item = dict(zip(("id", "course", "city", "date", "time", "capacity", "trainer", "status"), row))
+                    item["booked"] = self._enrolled(item["id"])
+                    out.append(item)
+                return self._json(200, {"sessions": out})
+            conn = db()
+            rows = conn.execute("SELECT * FROM bookings ORDER BY created DESC").fetchall()
+            conn.close()
+            out = []
+            for row in rows:
+                item = dict(zip(("id", "session_id", "device", "org", "contact", "email", "phone", "people", "amount_cents", "code", "status", "stripe_pi", "created"), row))
+                item["session"] = self._session(item["session_id"])
+                out.append(item)
+            return self._json(200, {"bookings": out})
         if parsed.path == "/api/bookings":
             device = parse_qs(parsed.query).get("device", [""])[0]
             if not DEVICE.match(device):

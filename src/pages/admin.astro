@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Admin | Crisis Ready Solutions" description="Staff view for scheduled classes and bookings.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Staff</p>
+      <h1>Admin</h1>
+      <p class="lead">Manage scheduled classes and see bookings. This preview uses a single staff token stored in the server environment.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="card">
+      <h2>Staff token</h2>
+      <div class="pair">
+        <label>Token <input id="token" type="password" placeholder="admin token" /></label>
+        <button id="load" class="btn" type="button">Load</button>
+      </div>
+      <p id="status" class="hint" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2>Add a scheduled class</h2>
+      <form id="new-session">
+        <input type="hidden" id="new-token" />
+        <div class="pair">
+          <label>Course <select name="course"><option value="cpr-aed">CPR &amp; AED</option><option value="first-aid-cpr-aed">First Aid, CPR &amp; AED</option><option value="cpr-aed-all-ages">CPR &amp; AED (all ages)</option><option value="pediatric-cpr-aed">Pediatric CPR &amp; AED</option><option value="pediatric-first-aid">Pediatric First Aid</option><option value="bls">BLS</option></select></label>
+          <label>City <input name="city" required placeholder="Titusville" /></label>
+        </div>
+        <div class="pair">
+          <label>Date <input name="date" type="date" required /></label>
+          <label>Start time (ET) <input name="time" type="time" value="09:00" required /></label>
+        </div>
+        <label>Instructor <input name="trainer" placeholder="George Roat" /></label>
+        <button class="btn" type="submit">Add class</button>
+        <p id="session-status" class="hint" role="status"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Scheduled classes</h2>
+      <div id="sessions"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bookings</h2>
+      <div id="bookings"></div>
+    </div>
+  </section>
+
+  <script>
+    const token = { current: '' };
+    const status = (msg) => { document.getElementById('status').textContent = msg; };
+    const money = (cents) => `$${(cents / 100).toLocaleString('en-US')}`;
+
+    async function load() {
+      if (!token.current) { status('Enter the staff token first.'); return; }
+      const [sessions, bookings] = await Promise.all([
+        fetch(`/api/admin/sessions?token=${encodeURIComponent(token.current)}`).then(r => r.json()),
+        fetch(`/api/admin/bookings?token=${encodeURIComponent(token.current)}`).then(r => r.json())
+      ]);
+      const list = document.getElementById('sessions');
+      list.replaceChildren();
+      if (!sessions.sessions?.length) list.textContent = 'No classes yet.';
+      for (const s of sessions.sessions ?? []) {
+        const p = document.createElement('p');
+        p.textContent = `${s.date} ${s.time} · ${s.city} · ${s.course} · ${s.booked}/${s.capacity} booked · instructor: ${s.trainer || 'TBD'}`;
+        list.append(p);
+      }
+      const b = document.getElementById('bookings');
+      b.replaceChildren();
+      if (!bookings.bookings?.length) b.textContent = 'No bookings yet.';
+      for (const x of bookings.bookings ?? []) {
+        const p = document.createElement('p');
+        p.textContent = `${x.org} · ${x.contact} · ${x.email} · ${x.people} people · $${(x.amount_cents / 100).toFixed(2)} · ${x.status} · code ${x.code || '—'}`;
+        b.append(p);
+      }
+      status('Loaded.');
+    }
+
+    document.getElementById('load').addEventListener('click', () => {
+      token.current = document.getElementById('token').value.trim();
+      if (token.current) load(); else status('Enter the staff token.');
+    });
+
+    document.getElementById('new-session').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = Object.fromEntries(new FormData(form));
+      const res = await fetch('/api/admin/sessions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: token.current, ...data })
+      });
+      const body = await res.json();
+      document.getElementById('session-status').textContent = res.ok ? 'Class added.' : body.error || 'Could not add the class.';
+      if (res.ok) { form.reset(); load(); }
+    });
+  </script>
+</BaseLayout>
