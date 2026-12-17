@@ -29,6 +29,13 @@ npm run gate                                    # axe + layout + assets + sitema
 7. **SEO/AEO plumbing** — JSON-LD graph, breadcrumbs, canonical URLs, legacy 301s, filtered sitemap, `noindex` preview guards.
 8. **Tests** — static assertions (`tests/site.test.mjs`) and Playwright journeys (`tools/webgate/organizer.cjs`).
 
+## Live preview URL
+
+- **https://crs-preview.douglaspc.com/** — Cloudflare Tunnel from this VM (`crs-preview` service on 127.0.0.1:4379, `crs-preview.service`), DNS proxied to tunnel `8ce6ee9f`.
+- Serves the built `dist/` from `/home/ubuntu/crs-group-preview/dist`. Rebuild after any edit, then `sudo systemctl restart crs-preview` (or copy into dist).
+- Noindex via `<meta>` on every page; robots disallow. Pages project `crs-group-preview` exists but its GitHub clone fails (cloudflare can't read the repo) — ignore/delete it.
+- Plain static hosts ignore `_redirects`; `scripts/legacy-redirects.mjs` emits real `.html` stubs (7) so old links work everywhere.
+
 ## Known issues / decisions to carry forward
 
 - **`astro check` is unusable in this environment.** `@astrojs/check` 0.9.12 → `@astrojs/language-server` 2.17.4 fails with `(0, astro2tsx_1.convertToTsx) is not a function` (it requires `@astrojs/astro2tsx` 0.1.6, whose WASM converter does not load under Node 26). It was removed from `devDependencies`; strict TS checking of `src/**/*.ts` is done with `tsc -p tsconfig.check.json` instead. Revisit when upstream supports Node 26, or pin an older Node in CI.
