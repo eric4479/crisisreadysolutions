@@ -44,6 +44,10 @@ npm run gate                                    # axe + layout + assets + sitema
 - **No fabricated trust signals.** No testimonials, ratings, pass rates or addresses were introduced. The Google reviews link points to the real search page.
 - **Pricing is a single source** (`src/data/courses.ts`). Production must resolve price server-side; never certify a browser total.
 - **12 is a recommendation, not a cap.** Do not turn it into an eligibility rule without client confirmation (`PRD.md §6`).
+- **No minimum seat count.** Classes never block on a minimum; the planner instead shows "Invite N more to fill this session to about 12" and offers a copyable invite link (`#copy-invite`). The old "minimum 8" copy was removed.
+- **Dashboard cards render** once `src/lib/dashboard.ts` tolerates a missing child (`el()` falls back to a detached span); the earlier null crash on `.lead` was the cause.
+- **Preview tunnel:** `preview.crisisreadysolutions.com` is a Cloudflare Tunnel in the *client's* account (`73bf5c04-3521-42f9-bdc4-4ce3bff4be8a`, systemd `cloudflared-preview.service`, env `/etc/default/crs-preview-tunnel`). The old tunnel `8ce6ee9f…` still serves `crs-preview.douglaspc.com`. Cross-account CNAMEs to a tunnel return 530/1033.
+- **QA status:** `npm run typecheck` clean, 5/5 site tests, organizer journey PASS (estimate, 1/2 trainers, validation, review, dashboard, ICS, reschedule, quote/invoice, custom need, removal), web gate PASS with 0 axe serious/critical, 0 overflow, 0 broken assets.
 
 ## Definition of done for phase 2
 

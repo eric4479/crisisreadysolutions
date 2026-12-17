@@ -11,6 +11,12 @@
 - Quote/invoice routes deliver by email from the form until phase 2; keep the estimate clearly an estimate.
 - Add privacy-friendly analytics and events on planner steps; submit the sitemap; refresh the Google Business Profile.
 
+## Phase 1.5 — Fill the schedule (shipped on the preview branch)
+
+- "Run a group class" vs "Fill a seat in an open class"; progress text ("Invite 5 more…") and a copyable invite link with a tracked seat count.
+- No minimum enrollment: a session is never blocked on a threshold; capacity is 12 per trainer, 24 with two.
+- Dashboard cards render; renewal `.ics`, reminder set/clear and date changes verified by the organizer journey.
+
 ## Phase 2 — Real scheduling, payments, accounts
 - Server endpoints per `SPEC.md §7` on Workers + D1 (schema in `SCHEMA.md §2`).
 - Stripe Checkout (deposit or full), webhook idempotency, receipts, refunds.

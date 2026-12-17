@@ -35,4 +35,5 @@
 - Not indexed, not linked from the live site; it is a branch preview.
 - Demo data lives in the visitor's browser only and is never sent anywhere.
 - No analytics yet — traffic claims would be guesses.
-- Text suggests smaller groups can ask; nothing on the site turns a single person away.
+- There is no minimum to book. The planner shows how many more seats would fill a session to about 12 and offers a copyable invite link so an organizer can recruit colleagues.
+- Nothing on the site turns a single person away, and no class is held hostage to a threshold.
