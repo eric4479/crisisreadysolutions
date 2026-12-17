@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sites } from '../data/site';
+---
+<BaseLayout title="Scheduled classes | Crisis Ready Solutions" description="Book on-site group CPR, AED and First Aid training in Central Florida. Scheduled classes, open seats and fill-the-class incentives.">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Scheduled classes</p>
+      <h1>Book a seat in a scheduled class</h1>
+      <p class="lead">Choose a date, the number of people and a discount code if you have one. We assign the instructor and confirm the details directly. Classes are built for about 12 people so everyone gets hands-on time.</p>
+      <p class="hint">Don't see your date? <a href="/book/">Request on-site training</a> and we'll bring the class to your workplace.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="schedule-bar">
+      <label for="city-filter">Show classes in</label>
+      <select id="city-filter"><option value="all">All Central Florida</option></select>
+      <span id="summary" class="hint"></span>
+    </div>
+    <div id="sessions" class="session-grid" aria-live="polite"></div>
+  </section>
+
+  <template id="session-template">
+    <article class="card session">
+      <div class="session-top">
+        <span class="tag" data-tag></span>
+        <span class="hint" data-spots></span>
+      </div>
+      <h2 data-course></h2>
+      <p class="session-when" data-when></p>
+      <p class="hint" data-rate></p>
+      <form data-book novalidate>
+        <h3>Book this class</h3>
+        <label>Organization <input name="org" required maxlength="120" /></label>
+        <label>Your name <input name="contact" required maxlength="120" /></label>
+        <label>Email <input name="email" type="email" required maxlength="160" /></label>
+        <label>Phone (optional) <input name="phone" maxlength="40" /></label>
+        <div class="pair">
+          <label>People <input name="people" type="number" min="1" max="12" value="1" required /></label>
+          <label>Discount code <input name="code" maxlength="20" placeholder="TEAM5" /></label>
+        </div>
+        <button class="btn" type="submit">Request this class</button>
+        <p class="hint" data-result role="status"></p>
+      </form>
+    </article>
+  </template>
+
+  <script>
+    const COURSES = {
+      'first-aid-cpr-aed': 'First Aid, CPR & AED',
+      'cpr-aed': 'CPR & AED',
+      'cpr-aed-all-ages': 'CPR & AED (all ages)',
+      'pediatric-cpr-aed': 'Pediatric CPR & AED',
+      'pediatric-first-aid': 'Pediatric First Aid',
+      'bls': 'BLS'
+    };
+    const RATES = { 'first-aid-cpr-aed': 55, 'cpr-aed': 45, 'cpr-aed-all-ages': 45, 'pediatric-cpr-aed': 35, 'pediatric-first-aid': 30, 'bls': 60 };
+    const list = document.getElementById('sessions')!;
+    const template = document.getElementById('session-template') as HTMLTemplateElement;
+    const filter = document.getElementById('city-filter') as HTMLSelectElement;
+    const summary = document.getElementById('summary')!;
+    let sessions: any[] = [];
+
+    const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US')}`;
+
+    function when(date: string, time: string) {
+      const d = new Date(date + 'T00:00:00Z');
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' · ' + time + ' ET';
+    }
+
+    function render(message = '') {
+      list.replaceChildren();
+      const visible = filter.value === 'all' ? sessions : sessions.filter((s) => s.city === filter.value);
+      summary.textContent = visible.length ? `${visible.length} class${visible.length === 1 ? '' : 'es'} shown` : 'No scheduled classes yet — request on-site training.';
+      if (!visible.length) {
+        const p = document.createElement('p');
+        p.className = 'hint';
+        p.textContent = message;
+        list.append(p);
+        return;
+      }
+      for (const s of visible) {
+        const node = template.content.cloneNode(true) as DocumentFragment;
+        const card = node.querySelector('article')!;
+        const spots = Number(s.spots);
+        const tag = card.querySelector('[data-tag]')!;
+        tag.textContent = spots <= 0 ? 'Full' : spots <= 4 ? 'Filling fast' : 'Open';
+        card.querySelector('[data-spots]')!.textContent = `${spots} of ${s.capacity} seats left`;
+        card.querySelector('[data-course]')!.textContent = COURSES[s.course] ?? s.course;
+        card.querySelector('[data-when]')!.textContent = when(s.date, s.time) + ` · ${s.city}`;
+        card.querySelector('[data-rate]')!.textContent = `List estimate ${money(RATES[s.course] * 100)} per person · instructor assigned by us`;
+        const form = card.querySelector('form')! as HTMLFormElement;
+        const people = form.elements.namedItem('people') as HTMLInputElement;
+        people.max = String(Math.max(1, spots));
+        if (spots <= 0) {
+          const btn = form.querySelector('button') as HTMLButtonElement;
+          btn.disabled = true;
+          btn.textContent = 'Class full';
+          form.querySelector('[data-result]')!.textContent = 'This class is full. Request on-site training or check back for a new date.';
+        }
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const result = form.querySelector('[data-result]')!;
+          result.textContent = 'Saving your request…';
+          const body = {
+            device: (await ensureDevice()),
+            session_id: s.id,
+            org: (form.elements.namedItem('org') as HTMLInputElement).value.trim(),
+            contact: (form.elements.namedItem('contact') as HTMLInputElement).value.trim(),
+            email: (form.elements.namedItem('email') as HTMLInputElement).value.trim(),
+            phone: (form.elements.namedItem('phone') as HTMLInputElement).value.trim(),
+            people: Number(people.value),
+            code: (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase()
+          };
+          try {
+            const res = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Could not save your request');
+            result.textContent = `Saved. ${data.session.people ?? ''} Estimate: ${money(data.amount_cents)}` + (data.code ? ` (code ${data.code} applied)` : '') + '. ' + (data.checkout_url ? 'You will be redirected to secure checkout.' : 'Payment is not enabled in this preview; George will confirm payment and the instructor.');
+            if (data.checkout_url) window.location.assign(data.checkout_url);
+          } catch (error) {
+            result.textContent = (error as Error).message || 'Could not save your request.';
+          }
+        });
+        list.append(card);
+      }
+    }
+
+    async function ensureDevice(): Promise<string> {
+      const key = 'crs.device';
+      let device = localStorage.getItem(key);
+      if (!device) { device = crypto.randomUUID(); localStorage.setItem(key, device); }
+      return device;
+    }
+
+    async function load() {
+      const city = filter.value === 'all' ? '' : filter.value;
+      const res = await fetch('/api/sessions' + (city ? `?city=${encodeURIComponent(city)}` : ''));
+      const data = await res.json();
+      sessions = data.sessions ?? [];
+      if (filter.options.length === 1) {
+        [...new Set(sessions.map((s) => s.city))].sort().forEach((town) => filter.append(new Option(town, town)));
+      }
+      render();
+    }
+
+    filter.addEventListener('change', load);
+    load();
+  </script>
+</BaseLayout>

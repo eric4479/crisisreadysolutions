@@ -11,7 +11,7 @@ const {title,description,label,parent,nodes=[],faqs=[]} = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path,b.url).href;
 const picture = new URL('/assets/cpr-training.jpg',b.url).href;
-const links = [['Courses','/services/'],['Service area','/locations/'],['Instructor','/about/'],['Contact','/contact/'],['Dashboard','/dashboard/']];
+const links = [['Courses','/services/'],['Scheduled classes','/schedule/'],['Service area','/locations/'],['Instructor','/about/'],['Contact','/contact/'],['Dashboard','/dashboard/']];
 const trail = [['Home','/'],...(parent?[parent]:[]),[label??title,path]];
 const graph:object[] = [{ '@type':'LocalBusiness', '@id':b.url+'#business', name:b.name, url:b.url,
   telephone:b.tel, email:b.email, sameAs:[b.facebook], areaServed:['Titusville','Mims','Central Florida'],
@@ -38,7 +38,7 @@ const json = JSON.stringify({'@context':'https://schema.org','@graph':graph}).re
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <aside class="notice" aria-label="Preview notice"><div class="wrap"><span>Client preview · No real bookings or charges</span><a href={'tel:'+b.tel}>{b.phone}</a></div></aside>
+  <aside class="notice" aria-label="Preview notice"><div class="wrap"><span>Client preview · Payments not enabled in this demo</span><a href={'tel:'+b.tel}>{b.phone}</a></div></aside>
   <header class="wrap mast">
     <a class="brand" href="/"><img src="/assets/logo.svg" width="42" height="58" alt=""/><span>Crisis Ready<small>Solutions</small></span><span class="sr-only"> home</span></a>
     <button class="menu" hidden aria-expanded="false" aria-controls="primary">Menu</button>
