@@ -24,7 +24,9 @@ import '../styles/planner.css';
           <div><label for="trainers">Trainers traveling</label><select id="trainers" required>{trainers.map(t => <option value={t}>{t} trainer{t > 1 ? 's' : ''}</option>)}</select></div>
         </div>
         <p class="hint" aria-live="polite" id="size-help"></p>
-        <p class="hint" id="cohort-help">A class opens once a minimum number of people confirm. One trainer covers about 12; two trainers can cover about 24.</p>
+        <p class="hint" id="cohort-help"></p>
+        <p class="hint" id="fill-progress" aria-live="polite"></p>
+        <button class="btn outline" id="copy-invite" type="button" hidden>Copy invite link</button>No minimum to book. Add people until the session fills to about 12 — one trainer covers 12, two cover 24. Inviting a colleague takes one link.</p>
         <label for="city">Training location</label>
         <select id="city" required><option value="">Choose a city</option>{regions.map(c => <option value={c.slug}>{c.name}</option>)}</select>
         <div class="dates">

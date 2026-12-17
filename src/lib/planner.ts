@@ -51,7 +51,15 @@ export function setupPlanner() {
     needWrap.hidden = field('course').value !== 'custom';
     const joining = cohortEl.value === 'cohort';
     cohortHelp.textContent = joining ? 'You are helping fill an open class. It needs a minimum of 8 confirmed to run; up to 24 with two trainers.' : 'You are booking a group. One trainer covers about 12; two trainers can cover about 24.';
-    if (joining) $('size-help').textContent = `Add the people you can bring from your team. A class opens at 8 and fits up to ${capacityFor(Number(trainersEl.value) as 1 | 2)}.`;
+    if (joining) {
+      const left = Math.max(0, 12 - people);
+      $('size-help').textContent = `No minimum. You are booking ${people} seat${people === 1 ? '' : 's'} of about 12.`;
+      $('fill-progress').textContent = left ? `Invite ${left} more to fill this session to about 12.` : 'This session is full for one trainer. Add a second trainer or choose another date.';
+      $('copy-invite').hidden = false;
+    } else {
+      $('fill-progress').textContent = '';
+      $('copy-invite').hidden = true;
+    }
     let hint: string;
     if (field('course').value === 'custom') hint = 'Describe what your team needs. George turns it into a written plan.';
     else if (!Number.isInteger(people) || people < 1) hint = 'Enter a whole number from 1 to 9,999.';
@@ -71,6 +79,17 @@ export function setupPlanner() {
     $('title').focus();
   }
 
+  $('copy-invite').onclick = async () => {
+    const people = count.valueAsNumber;
+    const left = Math.max(0, 12 - people);
+    const url = `${location.origin}/book/?course=${field('course').value}&city=${field('city').value}&people=${people}&join=1`;
+    const text = left
+      ? `Hi — I'm booking a CPR/First Aid class on ${showDate(date.value)} at ${cityName(field('city').value)}. ${people} seat${people === 1 ? '' : 's'} filled, need ${left} more to reach about 12. Join here: ${url}`
+      : `Hi — I've booked a CPR/First Aid class on ${showDate(date.value)} at ${cityName(field('city').value)} for about 12. Join here: ${url}`;
+    try { await navigator.clipboard.writeText(text); $('copy-invite').textContent = 'Invite link copied'; }
+    catch { $('copy-invite').textContent = 'Copy this link: ' + url; }
+    setTimeout(() => { $('copy-invite').textContent = 'Copy invite link'; }, 4000);
+  };
   details.addEventListener('input', refresh);
   field('course').addEventListener('change', refresh);
   details.addEventListener('submit', (event) => {

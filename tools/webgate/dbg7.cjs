@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.goto('http://127.0.0.1:4379/book/');
+await p.locator('#cohort').selectOption('cohort');
+console.log('PROGRESS:', await p.locator('#fill-progress').innerText());
+console.log('COPY hidden:', await p.locator('#copy-invite').isHidden());
+await p.locator('#people').fill('7');
+console.log('PROGRESS2:', await p.locator('#fill-progress').innerText());
+await p.locator('#people').fill('12');
+console.log('PROGRESS3:', await p.locator('#fill-progress').innerText());
+console.log('COPY hidden2:', await p.locator('#copy-invite').isHidden());
+await b.close()})();
