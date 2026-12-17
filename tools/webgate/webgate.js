@@ -104,8 +104,8 @@ function discoverPages(root, cfg) {
 }
 
 function sitemapLocs(root) {
-  const sm = path.join(root, "sitemap.xml");
-  if (!fs.existsSync(sm)) return null;
+  const sm = [path.join(root, "sitemap.xml"), path.join(root, "sitemap-0.xml")].find((file) => fs.existsSync(file));
+  if (!sm) return null;
   const xml = fs.readFileSync(sm, "utf8");
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
 }

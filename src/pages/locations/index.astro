@@ -1,51 +1,11 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { locations } from '../../data/locations';
+import Base from '../../layouts/BaseLayout.astro';
+import {locations} from '../../data/locations';
 ---
-
-<BaseLayout
-  title="Training Locations - Crisis Ready Solutions"
-  description="Crisis Ready Solutions provides on-site CPR, AED, and First Aid training in Titusville, Mims, Cocoa, Cape Canaveral, Rockledge, Melbourne, Palm Bay, and Orlando, plus surrounding Central Florida communities."
-  active={null}
->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(135deg, rgba(217, 83, 79, 0.9), rgba(45, 25, 60, 0.9)); background-size: cover; background-position: center; margin-top: 76px;">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8 mx-auto text-center text-white">
-          <h1 class="fw-bold display-4">Training Locations</h1>
-          <p class="lead">On-site CPR, AED, and First Aid training across Brevard County and Central Florida — we come to you.</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <section class="py-5">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-10">
-          <p class="lead text-center mb-5">We travel to your location throughout these communities and the surrounding Central Florida area. No additional charge for on-site training within our service area.</p>
-          <div class="row g-4">
-            {locations.map((loc) => (
-              <div class="col-md-6 col-lg-4">
-                <div class="card h-100 feature-card">
-                  <div class="card-body text-center">
-                    <div class="feature-icon-container mb-3">
-                      <i class="fas fa-map-marker-alt text-primary"></i>
-                    </div>
-                    <h4 class="card-title">{loc.name}</h4>
-                    <p class="text-muted small">{loc.region}</p>
-                    <p class="card-text">{loc.blurb}</p>
-                    <a href={`/locations/${loc.slug}/`} class="btn btn-outline-primary">View {loc.name} Training</a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div class="text-center mt-5">
-            <a href="/contact/" class="btn btn-primary btn-lg px-5">Schedule Training in Your Area</a>
-          </div>
-        </div>
-      </div>
-    </div>
+<Base title="Central Florida CPR Training Service Area | Crisis Ready" description="Find on-site CPR, AED and First Aid group training in Titusville, Mims, Brevard County and the Orlando area. Confirm travel and your preferred date." label="Service area">
+  <section class="wrap section split"><div><p class="tag">Central Florida</p><h1>We come to you.</h1>
+    <p class="lead">Train at your workplace, school or community space. Choose a city to start planning. These are service areas, not walk-in classrooms.</p>
+    <a href="/contact/">Don’t see your city? Ask George →</a></div>
+    <div class="list">{locations.map(l=><a href={'/locations/'+l.slug+'/'}><span><strong>{l.name}</strong>{l.region}</span><span aria-hidden="true">→</span></a>)}</div>
   </section>
-</BaseLayout>
+</Base>

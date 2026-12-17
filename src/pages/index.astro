@@ -1,220 +1,36 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: 'Crisis Ready Solutions LLC',
-  description: 'On-site CPR, AED, and First Aid training in Central Florida, HSI-certified and aligned with American Heart Association guidelines.',
-  url: 'https://crisisreadysolutions.com/',
-  telephone: '+1-740-334-7077',
-  email: 'info@crisisreadysolutions.com',
-  priceRange: '$$',
-  areaServed: [
-    { '@type': 'City', name: 'Titusville' },
-    { '@type': 'City', name: 'Mims' },
-    { '@type': 'City', name: 'Cocoa' },
-    { '@type': 'City', name: 'Cape Canaveral' },
-    { '@type': 'City', name: 'Rockledge' },
-    { '@type': 'City', name: 'Melbourne' },
-    { '@type': 'City', name: 'Palm Bay' },
-    { '@type': 'City', name: 'Orlando' },
-  ],
-  sameAs: ['https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/'],
-};
+import Base from '../layouts/BaseLayout.astro';
+import Answers from '../components/Answers.astro';
+import {answers,brand} from '../data/site';
 ---
-
-<BaseLayout
-  title="Crisis Ready Solutions - CPR & First Aid Training"
-  description="Crisis Ready Solutions - Your one-stop for CPR and First Aid training in Central Florida. Veteran owned, HSI-certified, AHA-aligned on-site training."
-  active="home"
-  schema={JSON.stringify(schema)}
->
-  <!-- Hero Section -->
-  <header id="hero" class="d-flex align-items-center">
-    <div class="hero-overlay"></div>
-    <div class="container position-relative">
-      <div class="row">
-        <div class="col-lg-8 mx-auto text-center text-white position-relative" style="z-index: 10;">
-          <h1 class="display-4 fw-bold mb-4 hero-title">On-Site CPR, AED & First Aid Training</h1>
-          <p class="lead mb-3 hero-subtitle">HSI-certified training aligned with the latest AHA Guidelines, serving Titusville, Mims, and Central Florida.</p>
-
-          <!-- Trust Badges -->
-          <div class="d-flex justify-content-center mb-5 hero-badges">
-            <div class="badge-item mx-2">
-              <i class="fas fa-heart" style="color: #ff6b6b;"></i>
-              <span>HSI Certified</span>
-            </div>
-            <div class="badge-item mx-2">
-              <i class="fas fa-check-circle" style="color: #51cf66;"></i>
-              <span>AHA Aligned</span>
-            </div>
-            <div class="badge-item mx-2">
-              <i class="fas fa-thumbs-up" style="color: #4dabf7;"></i>
-              <span>Evidence-Based</span>
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-center hero-buttons">
-            <a href="/contact/" class="btn btn-primary btn-lg animated pulse me-3 schedule-btn">Schedule Training Now</a>
-            <a href="/services/" class="btn btn-outline-light btn-lg">Our Services</a>
-          </div>
-        </div>
-      </div>
+<Base title="On-site Group CPR, AED & First Aid | Central Florida" description="Plan hands-on HSI training at your Central Florida workplace with retired firefighter/paramedic George Roat. Compare courses and request a group quote." faqs={answers}>
+  <section class="hero" id="hero"><div class="wrap">
+    <div class="pitch">
+      <p class="tag">On-site training · Central Florida</p>
+      <h1>CPR, AED &amp; First Aid<br/><em>at your workplace.</em></h1>
+      <p class="lead">Give your team hands-on practice with George Roat, a retired firefighter and paramedic with over 30 years of emergency response experience.</p>
+      <div class="actions"><a class="btn" href="/book/">Plan group training <span aria-hidden="true">→</span></a><a href="/services/">Compare courses</a></div>
     </div>
-  </header>
-
-  <!-- Services Section -->
-  <section id="services" class="py-5">
-    <div class="container">
-      <div class="row text-center mb-5">
-        <div class="col-lg-8 mx-auto">
-          <h2 class="section-heading">Our Services</h2>
-          <p class="text-muted">Expert training for your emergency response needs</p>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-4">
-          <div class="card h-100 service-card">
-            <div class="img-hover-zoom">
-              <img src="/assets/cpr-training.jpg" class="card-img-top" alt="CPR Training Session" width="1800" height="1350" decoding="async" loading="eager" />
-            </div>
-            <div class="card-body text-center">
-              <i class="fas fa-heartbeat service-icon mb-3"></i>
-              <h4 class="card-title">CPR/AED Training</h4>
-              <p class="card-text">Learn life-saving CPR techniques and proper AED usage from experienced professionals.</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-4">
-          <div class="card h-100 service-card">
-            <div class="img-hover-zoom">
-              <img src="/assets/first-aid.jpg" class="card-img-top" alt="First Aid Training" width="3072" height="1728" decoding="async" loading="lazy" />
-            </div>
-            <div class="card-body text-center">
-              <i class="fas fa-first-aid service-icon mb-3"></i>
-              <h4 class="card-title">First Aid Training</h4>
-              <p class="card-text">Comprehensive first aid training for workplace safety and emergency response.</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-4">
-          <div class="card h-100 service-card">
-            <div class="img-hover-zoom">
-              <img src="/assets/corporate-training.jpg" class="card-img-top" alt="Group Training Session" width="1800" height="1201" decoding="async" loading="lazy" />
-            </div>
-            <div class="card-body text-center">
-              <i class="fas fa-users service-icon mb-3"></i>
-              <h4 class="card-title">Group & Corporate Training</h4>
-              <p class="card-text">Customized training programs for businesses with special group discounts.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="text-center mt-4">
-        <a href="/services/" class="btn btn-outline-primary">View All Services</a>
-      </div>
-    </div>
+    <div class="scene"><img src="/assets/cpr-training.jpg" width="1800" height="1350" fetchpriority="high" alt="CPR training session"/></div>
+  </div></section>
+  <section class="team"><div class="wrap">
+    <div class="crew" aria-hidden="true">{Array.from({length:brand.people},()=><i/>)}</div>
+    <div><h2>Plan for around 12 people.</h2><p>Small enough for individual coaching. More than 12? Ask about splitting shifts.</p></div>
+    <a class="btn outline" href="/book/?route=quote">Get a group quote</a>
+  </div></section>
+  <section class="wrap section split" id="services">
+    <div><p class="tag">Your training options</p><h2>What does your team need?</h2><p>All courses are taught on site. Choose the skills and age groups your workplace requires.</p><a href="/services/">See all courses and rates →</a></div>
+    <div class="list">{[
+      ['Adult First Aid + CPR/AED','Workplaces covering both injuries and cardiac emergencies','combined'],
+      ['CPR/AED','Adult or all-ages options for staff and volunteers','adult'],
+      ['Pediatric training','Childcare teams, teachers and coaches','pediatric'],
+      ['Basic Life Support','Clinical teams that accept HSI BLS','bls']
+    ].map(([name,audience,id])=><a href={'/services/'+id+'/'}><span><strong>{name}</strong>{audience}</span><span aria-hidden="true">→</span></a>)}</div>
   </section>
-
-  <!-- CPR Steps Section -->
-  <section id="cpr-steps" class="py-5">
-    <div class="container">
-      <div class="row text-center mb-5">
-        <div class="col-lg-8 mx-auto">
-          <h2 class="section-heading">CPR Training Steps</h2>
-          <p class="text-muted">Master the 4-Step Adult CPR Sequence Following AHA Guidelines</p>
-        </div>
-      </div>
-      <div class="row justify-content-center">
-        <div class="col-lg-10">
-          <div class="infographic-container">
-            <img src="/assets/cpr-infographic.webp" alt="4-Step CPR Sequence: Adult Cardiopulmonary Resuscitation (AHA Guidelines) showing Check & Place Hands, Perform Compressions, Open Airway & Give Breaths, and Continue & Recovery" class="img-fluid infographic-image" width="1408" height="768" decoding="async" loading="lazy" />
-            <p class="small text-center mt-3 text-muted"><i class="fas fa-info-circle"></i> Proper CPR training with Crisis Ready Solutions ensures you can perform these critical steps with confidence when every second counts.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- About Section -->
-  <section id="about" class="py-5 bg-light">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-lg-6 order-lg-2">
-          <div class="about-image-container reveal">
-            <img src="/assets/instructor-placeholder.svg" alt="George Roat - CPR Instructor" class="img-fluid rounded shadow about-image" />
-          </div>
-        </div>
-        <div class="col-lg-6 order-lg-1">
-          <div class="about-content reveal">
-            <h2>George Roat</h2>
-            <h3 class="text-muted mb-4">Firefighter/Paramedic (Retired)</h3>
-            <p class="lead">With over 30 years experience in Fire/Emergency Medical Services, Crisis Ready Solutions is your one stop for CPR and First aid training in Central Florida.</p>
-            <p>Using HSI-certified courses aligned with AHA Guidelines, we come to your location to provide your personalized training. Our mission is to equip the public with needed skills to achieve the best outcome when a crisis arises — because most emergencies do not occur in the hospital, but where you work and live.</p>
-            <div class="badges mt-4">
-              <span class="badge bg-primary me-2 p-2">Veteran Owned</span>
-              <span class="badge bg-secondary me-2 p-2">HSI Certified</span>
-              <span class="badge bg-secondary p-2">AHA-Aligned</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Reviews Link -->
-  <section id="reviews" class="py-5">
-    <div class="container">
-      <div class="text-center">
-        <h2 class="mb-3">Read Our Google Reviews</h2>
-        <p class="lead mb-4">See what clients are saying about Crisis Ready Solutions.</p>
-        <a class="btn btn-primary btn-lg" href="https://www.google.com/search?q=Crisis+Ready+Solutions+LLC+Google+Reviews" target="_blank" rel="noopener">
-          <i class="fab fa-google me-2"></i>View Google Reviews
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- AED Training Section -->
-  <section id="aed-training" class="py-5">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-lg-6 mb-4 mb-lg-0">
-          <div class="aed-image-container">
-            <img src="/assets/aed-training.webp" alt="Professional first responder demonstrating proper AED pad placement and CPR technique on training mannequin" class="img-fluid rounded shadow aed-image" width="1408" height="768" decoding="async" loading="lazy" />
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="aed-content">
-            <h2 class="mb-3 text-white">AED Training & Certification</h2>
-            <p class="lead text-white">Master the life-saving technique of Automated External Defibrillation</p>
-            <p class="text-white-50">An Automated External Defibrillator (AED) is a portable, easy-to-use device that can help save someone's life during cardiac arrest. Our hands-on AED training teaches you how to:</p>
-            <ul class="list-unstyled mt-4">
-              <li class="mb-3"><i class="fas fa-check-circle text-success me-3"></i><span class="text-white">Properly place AED pads on a patient's chest</span></li>
-              <li class="mb-3"><i class="fas fa-check-circle text-success me-3"></i><span class="text-white">Follow voice prompts and respond to device instructions</span></li>
-              <li class="mb-3"><i class="fas fa-check-circle text-success me-3"></i><span class="text-white">Coordinate CPR with defibrillation therapy</span></li>
-              <li class="mb-3"><i class="fas fa-check-circle text-success me-3"></i><span class="text-white">Recognize when a patient is unresponsive</span></li>
-              <li class="mb-3"><i class="fas fa-check-circle text-success me-3"></i><span class="text-white">Maintain and check AED equipment regularly</span></li>
-            </ul>
-            <p class="text-white-50 mt-4">AED training is included in all our CPR and combined CPR/First Aid certification programs. Crisis Ready Solutions ensures you're confident using this critical emergency device.</p>
-            <a href="/services/" class="btn btn-light btn-lg mt-4 px-4">View All Services</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section id="cta" class="py-5">
-    <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-10 text-center">
-          <h2 class="mb-4">Ready to Get CPR and First Aid Certified?</h2>
-          <p class="lead mb-4">No class too small, group discounts for classes over 6.</p>
-          <a href="/contact/" class="btn btn-primary btn-lg px-5 animated pulse">Schedule Your Training</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+  <section class="tint" id="instructor"><div class="wrap section split">
+    <div><p class="tag">Veteran-owned · HSI certified</p><h2>Practice where you work.</h2></div>
+    <div><p class="lead">If someone collapses at work, who calls for help? Who gets the AED? George helps your team practice those decisions together, in the space where they’ll need to act.</p>
+    <div class="actions"><a href="/about/">Meet George Roat</a><a href="/locations/">Titusville, Mims &amp; beyond</a></div></div>
+  </div></section>
+  <Answers items={answers}/>
+</Base>

@@ -1,34 +1,22 @@
 ---
+import {brand} from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title="Privacy Policy - Crisis Ready Solutions"
   description="Privacy Policy for Crisis Ready Solutions LLC. Learn how we protect and handle your information."
-  active={null}
-  fullFooter={false}
->
-  <!-- Page Header -->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)); background-size: cover; background-position: center; margin-top: 76px;">
-    <div class="container text-center text-white">
-      <h1 class="fw-bold display-4">Privacy Policy</h1>
-      <p class="lead">Crisis Ready Solutions LLC</p>
-    </div>
-  </header>
+  label="Privacy Policy">
+  <article class="wrap section prose"><p class="tag">Crisis Ready Solutions LLC</p><h1>Privacy Policy</h1>
+          <p>Effective Date: May 20, 2024</p>
 
-  <section class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-10 mx-auto">
-          <p class="text-muted mb-4">Effective Date: May 20, 2024</p>
-
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Introduction</h2>
+          <div>
+            <h2>Introduction</h2>
             <p>At Crisis Ready Solutions LLC, we respect your privacy and are committed to protecting it. This Privacy Policy describes the types of information we may collect from you or that you may provide when you visit our website and our practices for collecting, using, and protecting that information.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Information We Collect</h2>
+          <div>
+            <h2>Information We Collect</h2>
             <p>We collect information that you provide directly to us through our contact and scheduling forms, including:</p>
             <ul>
               <li>Name, email address, and phone number.</li>
@@ -37,8 +25,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </ul>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">How We Use Your Information</h2>
+          <div>
+            <h2>How We Use Your Information</h2>
             <p>We use the information we collect to:</p>
             <ul>
               <li>Respond to your inquiries and schedule training sessions.</li>
@@ -48,23 +36,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </ul>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Data Sharing</h2>
+          <div>
+            <h2>Data Sharing</h2>
             <p>We do not sell, rent, or trade your personal information to third parties. We may share your information with certification bodies (like HSI) solely for the purpose of issuing your training credentials.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Your Rights</h2>
+          <div>
+            <h2>Your Rights</h2>
             <p>You may contact us at any time to request access to, correct, or delete any personal information that you have provided to us.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Contact Us</h2>
+          <div>
+            <h2>Contact Us</h2>
             <p>If you have questions about this Privacy Policy, please contact us at:</p>
-            <p><strong>Email:</strong> info@crisisreadysolutions.com</p>
+            <p><strong>Email:</strong> <a href={'mailto:'+brand.email}>{brand.email}</a></p>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </article>
 </BaseLayout>

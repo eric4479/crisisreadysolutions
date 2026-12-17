@@ -5,5 +5,5 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://crisisreadysolutions.com',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (url) => !['/book/','/dashboard/'].includes(new URL(url).pathname) })],
 });

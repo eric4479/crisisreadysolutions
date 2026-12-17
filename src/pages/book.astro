@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/BaseLayout.astro';
+import {brand} from '../data/site';
+import {courses} from '../data/courses';
+import {regions,windows} from '../lib/plans';
+import '../styles/planner.css';
+---
+<Base title="Plan On-site Group Training | Crisis Ready Solutions" description="Select your HSI course, headcount and preferred date, preview a group estimate or prepare a request for a quote or invoice." label="Plan a class">
+  <div class="wrap section workspace">
+    <p class="tag" id="stage">Step 1 of 2 · Class details</p><h1 tabindex="-1" id="title">Plan a class</h1>
+    <p>Demo only. Dates are preferences, not live availability. No payments or messages will be sent.</p>
+    <noscript><a href="/contact/">Contact George to plan your class without JavaScript.</a></noscript>
+    <div class="workspace-grid">
+      <form id="planner" hidden>
+        <label for="course">Course</label><select id="course" required>{courses.map(c=><option value={c.id}>{c.name}</option>)}</select>
+        <div class="pair"><div><label for="people">Participants</label><input type="number" inputmode="numeric" id="people" min="1" max="9999" required value={brand.people} aria-describedby="size-help"/></div>
+          <div><label for="city">Training location</label><select id="city" required><option value="">Choose a city</option>{regions.map(c=><option value={c.slug}>{c.name}</option>)}</select></div></div>
+        <p class="hint" aria-live="polite" id="size-help"></p>
+        <div class="pair"><div><label for="date">Preferred date</label><input id="date" type="date" required aria-describedby="date-help"/></div>
+          <div><label for="period">Start window (ET)</label><select id="period">{windows.map(p=><option>{p}</option>)}</select></div></div>
+        <p class="hint" id="date-help">Choose a future date in Eastern time. George confirms the schedule directly.</p>
+        <label for="route">How would you like to proceed?</label>
+        <select id="route"><option value="checkout">Try checkout · no charge</option><option value="quote">Request a group quote</option><option value="invoice">Request an invoice</option></select>
+        <button class="btn" type="submit" id="review">Review plan →</button>
+      </form>
+      <section id="confirmation" hidden><h2>Check your details</h2><p class="lead" id="summary"></p>
+        <p id="explain"></p><p>HSI certification requires successful completion. Check acceptance with your employer before purchasing. Review our <a href="/terms/" target="_blank" rel="noopener">terms</a> and <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
+        <div class="actions"><button class="btn" id="finish">Save demo</button><button id="back">Edit details</button></div></section>
+      <aside class="panel receipt"><p class="tag">Training estimate</p><h2 id="selection">Your class</h2><p id="duration"></p>
+        <div class="charge"><span id="formula">List rate</span><strong aria-live="polite" id="total">—</strong></div>
+        <p>Before any group adjustment. This is a planning estimate, not a final quote.</p><a href="/services/">Compare all courses</a></aside>
+    </div><p class="error" role="alert" id="error"></p>
+  </div>
+</Base>
+<script>
+  import { setupPlanner } from '../lib/planner';
+  setupPlanner();
+</script>

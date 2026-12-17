@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/BaseLayout.astro';
+import '../styles/planner.css';
+---
+<Base title="Organizer Dashboard | Crisis Ready Solutions" description="Review your demo training plans, preferred dates and group estimates on this device." label="Dashboard">
+  <section class="wrap section workspace"><p class="tag">Organizer dashboard · This browser only</p><h1>Training plans</h1>
+    <p id="notice" role="status">Demo records only. No dates reserved, money collected or messages sent.</p>
+    <noscript>This preview needs JavaScript. <a href="/contact/">Contact George directly</a>.</noscript>
+    <div id="plans"></div>
+    <div class="actions"><a class="btn" href="/book/">Plan another class →</a><a href="/contact/">Contact George</a></div>
+  </section>
+  <template id="entry">
+    <article class="panel">
+      <p class="tag"></p><h2></h2><p class="where"></p><strong class="subtotal"></strong>
+      <div class="actions">
+        <button class="change btn outline">Change date</button><button class="remove">Remove plan</button>
+      </div>
+      <form class="reschedule" hidden>
+        <label>New preferred date<input class="new-date" required type="date" max="9999-12-31"/></label>
+        <button class="btn">Save date</button>
+      </form>
+      <div class="confirm actions" hidden><span>Delete this local plan?</span><button class="yes btn">Confirm removal</button><button class="no">Keep plan</button></div>
+      <div class="renew"><h3>Renewal reminder</h3>
+        <p>Use the expiry on your HSI card, not the booking date. Save a reminder 30 days before expiry, or today if it’s closer. No email is sent.</p>
+        <form class="renewal"><label>Card expiration date<input class="expires" type="date" max="9999-12-31" required/></label><button class="btn">Set reminder</button></form>
+        <div class="reminder" hidden><p class="due"></p><div class="actions"><a class="calendar" download="crs-renewal.ics">Download renewal reminder</a><button class="clear">Clear reminder</button></div><p class="hint">Import the file in your calendar and check notifications. Clearing here won’t remove a calendar event you already imported.</p></div>
+      </div>
+      <p class="feedback" role="status"></p>
+    </article>
+  </template>
+</Base>
+<script>
+ import {dashboard} from '../lib/dashboard';
+ dashboard();
+</script>

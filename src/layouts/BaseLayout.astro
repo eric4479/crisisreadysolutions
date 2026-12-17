@@ -1,144 +1,73 @@
 ---
-const SITE = 'https://crisisreadysolutions.com';
-
+import '@fontsource-variable/public-sans';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '../styles/global.css';
+import {brand as b, type Answer} from '../data/site';
 interface Props {
-  title: string;
-  description: string;
-  active?: 'home' | 'services' | 'about' | 'contact' | null;
-  fullFooter?: boolean;
-  schema?: string;
-  ogImage?: string;
+  title:string; description:string; label?:string; parent?:[string,string];
+  nodes?:object[]; faqs?:Answer[];
 }
-
-const {
-  title,
-  description,
-  active = null,
-  fullFooter = true,
-  schema,
-  ogImage,
-} = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, SITE).href;
-const ogImageUrl = ogImage ?? new URL('/assets/hero-training.jpg', canonical).href;
-
-const nav = [
-  { href: '/', label: 'Home', key: 'home' },
-  { href: '/services/', label: 'Services', key: 'services' },
-  { href: '/about/', label: 'About', key: 'about' },
-  { href: '/contact/', label: 'Contact', key: 'contact' },
-];
-
-const footerLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/services/', label: 'Services' },
-  { href: '/about/', label: 'About' },
-  { href: '/glossary/', label: 'Glossary' },
-  { href: '/why-aha/', label: 'Why AHA' },
-  { href: '/locations/', label: 'Locations' },
-  { href: '/contact/', label: 'Contact' },
-];
+const {title,description,label,parent,nodes=[],faqs=[]} = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path,b.url).href;
+const picture = new URL('/assets/cpr-training.jpg',b.url).href;
+const links = [['Courses','/services/'],['Service area','/locations/'],['Instructor','/about/'],['Contact','/contact/'],['Dashboard','/dashboard/']];
+const trail = [['Home','/'],...(parent?[parent]:[]),[label??title,path]];
+const graph:object[] = [{ '@type':'LocalBusiness', '@id':b.url+'#business', name:b.name, url:b.url,
+  telephone:b.tel, email:b.email, sameAs:[b.facebook], areaServed:['Titusville','Mims','Central Florida'],
+  image:picture, logo:new URL('/assets/logo.svg',b.url).href }, ...nodes];
+if (path!=='/') graph.push({'@type':'BreadcrumbList',itemListElement:trail.map(([name,href],i)=>({
+  '@type':'ListItem',position:i+1,name,item:new URL(href,b.url).href
+}))});
+if(faqs.length) graph.push({'@type':'FAQPage',mainEntity:faqs.map(({q,a})=>({
+  '@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}
+}))});
+const json = JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
 ---
-
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImageUrl} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
-    <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" />
-    <link href="/style.css" rel="stylesheet" type="text/css" />
-    {schema && <script type="application/ld+json" set:html={schema} />}
-  </head>
-  <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-      <div class="container">
-        <a class="navbar-brand" href="/">
-          <img src="/assets/logo.svg" alt="Crisis Ready Solutions Logo" class="logo" />
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            {nav.map((item) => (
-              <li class="nav-item">
-                <a
-                  class={active === item.key ? 'nav-link active' : 'nav-link'}
-                  href={item.href}
-                  aria-current={active === item.key ? 'page' : undefined}
-                >{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </nav>
-
-    <slot />
-
-    <!-- Footer -->
-    <footer class="py-5">
-      {fullFooter ? (
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-4 mb-4 mb-lg-0">
-              <img src="/assets/logo-white.svg" alt="Crisis Ready Solutions Logo" class="footer-logo mb-4" />
-              <p>Your one stop for CPR and First aid training in Central Florida. Veteran owned and operated.</p>
-            </div>
-            <div class="col-lg-4 mb-4 mb-lg-0">
-              <h5>Contact Us</h5>
-              <ul class="list-unstyled footer-contact">
-                <li><a href="mailto:info@crisisreadysolutions.com"><i class="fas fa-envelope me-2"></i>info@crisisreadysolutions.com</a></li>
-                <li><a href="tel:7403347077"><i class="fas fa-phone me-2"></i>(740) 334-7077</a></li>
-                <li><a href="https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/" target="_blank" rel="noopener"><i class="fab fa-facebook me-2"></i>Crisis Ready Solutions LLC</a></li>
-              </ul>
-            </div>
-            <div class="col-lg-4">
-              <h5>Quick Links</h5>
-              <ul class="list-unstyled footer-links">
-                {footerLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-              </ul>
-            </div>
-          </div>
-          <hr class="my-4" />
-          <div class="row">
-            <div class="col-md-6 text-center text-md-start">
-              <p class="small mb-0">&copy; 2026 Crisis Ready Solutions LLC. All rights reserved.</p>
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-              <a href="/privacy/" class="me-3 text-white-50 small text-decoration-none">Privacy Policy</a>
-              <a href="/terms/" class="text-white-50 small text-decoration-none">Terms of Service</a>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div class="container text-center">
-          <div class="row">
-            <div class="col-md-6 text-center text-md-start">
-              <p class="small text-white-50 mb-0">&copy; 2026 Crisis Ready Solutions LLC. All rights reserved.</p>
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-              <a href="/privacy/" class="me-3 text-white-50 small text-decoration-none">Privacy Policy</a>
-              <a href="/terms/" class="text-white-50 small text-decoration-none">Terms of Service</a>
-            </div>
-          </div>
-        </div>
-      )}
-    </footer>
-
-    <script is:inline src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script is:inline src="/script.js"></script>
-  </body>
-</html>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title}</title><meta name="description" content={description}/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <link rel="canonical" href={canonical}/><link rel="icon" href="/assets/logo.svg"/>
+  <meta property="og:type" content="website"/><meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={picture}/><meta name="twitter:card" content="summary_large_image"/>
+  <script type="application/ld+json" set:html={json}></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <aside class="notice" aria-label="Preview notice"><div class="wrap"><span>Client preview · No real bookings or charges</span><a href={'tel:'+b.tel}>{b.phone}</a></div></aside>
+  <header class="wrap mast">
+    <a class="brand" href="/"><img src="/assets/logo.svg" width="42" height="58" alt=""/><span>Crisis Ready<small>Solutions</small></span><span class="sr-only"> home</span></a>
+    <button class="menu" hidden aria-expanded="false" aria-controls="primary">Menu</button>
+    <nav id="primary" aria-label="Main">{links.map(([name,url])=><a href={url} aria-current={path===url?'page':undefined}>{name}</a>)}</nav>
+    <a class="btn" href="/book/">Plan a class <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content" tabindex="-1">
+    {path!=='/' && <nav class="wrap crumbs" aria-label="Breadcrumb">{trail.map(([name,url],i)=>i===trail.length-1?<span aria-current="page">{name}</span>:<a href={url}>{name}</a>)}</nav>}
+    <slot/>
+  </main>
+  <footer><div class="wrap">
+    <div class="columns"><section><h2>{b.name}</h2><p>Veteran-owned. On-site training in Titusville, Mims and Central Florida.</p><a href={'tel:'+b.tel}>{b.phone}</a><br/><a href={'mailto:'+b.email}>{b.email}</a></section>
+    <nav aria-label="Training">{links.map(([name,url])=><a href={url}>{name}</a>)}</nav>
+    <nav aria-label="Resources"><a href="/glossary/">Medical glossary</a><a href="/why-aha/">HSI &amp; AHA guidelines</a><a href="/#faq">Group FAQs</a><a href={b.facebook}>Facebook</a><a href="https://www.google.com/search?q=Crisis+Ready+Solutions+LLC+Google+Reviews">Google reviews</a></nav></div>
+    <div class="actions"><span>© {new Date().getFullYear()} {b.name}</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms of service</a></div>
+  </div></footer>
+  <script>
+    const button = document.querySelector<HTMLButtonElement>('.menu')!;
+    const nav = document.querySelector<HTMLElement>('#primary')!;
+    const compact = matchMedia('(max-width: 960px)');
+    function setMenu(open=false) {
+      button.hidden = !compact.matches;
+      nav.hidden = compact.matches && !open;
+      button.setAttribute('aria-expanded',String(open));
+      button.textContent = open ? 'Close' : 'Menu';
+    }
+    button.onclick = () => setMenu(nav.hidden);
+    compact.addEventListener('change',()=>setMenu());
+    document.addEventListener('keydown',e=>{if(e.key==='Escape' && compact.matches && !nav.hidden){setMenu();button.focus()}});
+    setMenu();
+  </script>
+</body></html>

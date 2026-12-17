@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://crisisreadysolutions.com/sitemap-index.xml
+Disallow: /

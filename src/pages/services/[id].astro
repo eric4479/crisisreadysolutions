@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/BaseLayout.astro';
+import {courses} from '../../data/courses';
+import {brand,eligibility} from '../../data/site';
+export function getStaticPaths(){return courses.map(course=>({params:{id:course.id},props:{course}}))}
+const {course:c}=Astro.props;
+const node={'@type':'Course',name:c.name,description:c.description,provider:{'@id':brand.url+'#business'},url:new URL(Astro.url.pathname,brand.url).href};
+---
+<Base title={`${c.name} Training | Central Florida`} description={`${c.description} On-site HSI training in Central Florida.`} label={c.name} parent={['Courses','/services/']} nodes={[node]}>
+  <div class="wrap section split">
+    <section><p class="tag">HSI · Central Florida</p><h1>{c.name}</h1><p class="lead">{c.description}</p>
+      <strong>{c.time} · ${c.rate} per person</strong><p>List rate before any group adjustments. Confirm your final quote and date with George.</p>
+      <div class="actions"><a class="btn" href={'/book/?course='+c.id}>Plan this class →</a><a href={'/book/?course='+c.id+'&route=quote'}>Request a quote</a></div>
+    </section>
+    <section class="panel"><h2>What you’ll practice</h2><p>{c.practice}</p><p>{c.check}</p><h3>After class</h3><p>{eligibility}</p><a href="/why-aha/">Check credential requirements</a></section>
+  </div>
+  <section class="tint"><div class="wrap section"><h2>Bring George to your team.</h2><p class="lead">Retired firefighter and paramedic George Roat comes to your location in Titusville, Mims and across Central Florida. Plan for around 12 people per session, or ask about a different class size.</p><a href="/locations/">Check your service area</a></div></section>
+</Base>

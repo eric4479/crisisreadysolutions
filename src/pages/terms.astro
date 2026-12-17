@@ -1,40 +1,27 @@
 ---
+import {brand} from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title="Terms of Service - Crisis Ready Solutions"
   description="Terms of Service for Crisis Ready Solutions LLC - understanding our website usage and training service agreements."
-  active={null}
-  fullFooter={false}
->
-  <!-- Page Header -->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/assets/terms-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
-    <div class="container text-center text-white">
-      <h1 class="fw-bold display-4">Terms of Service</h1>
-      <p class="lead">Crisis Ready Solutions LLC</p>
-    </div>
-  </header>
+  label="Terms of Service">
+  <article class="wrap section prose"><p class="tag">Crisis Ready Solutions LLC</p><h1>Terms of Service</h1>
+          <p>Effective Date: May 20, 2024</p>
 
-  <!-- Terms Content -->
-  <section class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-10 mx-auto">
-          <p class="text-muted mb-4">Effective Date: May 20, 2024</p>
-
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Agreement to Terms</h2>
+          <div>
+            <h2>Agreement to Terms</h2>
             <p>These Terms of Service (“Terms”) govern your use of the Crisis Ready Solutions website (the “Site”) and any CPR and First Aid training services we provide (the “Services”). By accessing or using the Site or requesting Services, you agree to be bound by these Terms.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Who We Are</h2>
+          <div>
+            <h2>Who We Are</h2>
             <p>Crisis Ready Solutions LLC is a veteran-owned business providing CPR and First Aid training primarily in Central Florida.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Use of the Site</h2>
+          <div>
+            <h2>Use of the Site</h2>
             <p>You may use the Site only for lawful purposes and in accordance with these Terms. You agree not to:</p>
             <ul>
               <li>Attempt to gain unauthorized access to the Site, its systems, or related networks.</li>
@@ -43,39 +30,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </ul>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Information You Provide</h2>
+          <div>
+            <h2>Information You Provide</h2>
             <p>You agree that any information you provide to us (for example, via the contact form, email, or phone) is accurate and up to date. You are responsible for ensuring that you have authority to share information about your organization and participants when scheduling training.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Scheduling, Cancellations, and Payments</h2>
+          <div>
+            <h2>Scheduling, Cancellations, and Payments</h2>
             <p>Training dates, locations, and pricing will be confirmed directly with you by email, phone, or written agreement. We may set specific cancellation or rescheduling policies (such as required notice periods or fees for late cancellations), which will be communicated at the time of booking; those additional terms become part of these Terms for your training.</p>
             <p>Any payment terms (deposit, full payment, due dates, accepted payment methods) will also be communicated at or before booking and are binding once you confirm the training.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Certification and Training Limitations</h2>
+          <div>
+            <h2>Certification and Training Limitations</h2>
             <p>Our trainings follow HSI/AHA standards, and participants who successfully complete the course requirements may receive certifications recognized by many employers and organizations. Certification eligibility, duration, and recognition ultimately depend on the policies of your employer, industry regulators, and credentialing bodies; we cannot guarantee that a particular organization will accept a certification in all circumstances.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">No Medical or Legal Advice</h2>
+          <div>
+            <h2>No Medical or Legal Advice</h2>
             <p>Information provided during training or on the Site is for educational purposes only and is not medical, legal, or professional advice. You should consult qualified medical or legal professionals regarding specific questions or situations.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Assumption of Risk</h2>
+          <div>
+            <h2>Assumption of Risk</h2>
             <p>CPR and First Aid training may include physical activities (such as chest compressions on mannequins, kneeling, and lifting training equipment). By participating in training, you acknowledge and accept any inherent risks and agree to participate within your own physical limits. You are responsible for informing us in advance of any accommodations that may be needed for you or your participants.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Disclaimer of Warranties</h2>
+          <div>
+            <h2>Disclaimer of Warranties</h2>
             <p>The Site and Services are provided on an “as is” and “as available” basis to the extent permitted by law. We do not guarantee that the Site will be uninterrupted, error-free, or free from harmful components. We make no warranties about specific outcomes (for example, that a trained individual will always respond correctly in a real emergency).</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Limitation of Liability</h2>
+          <div>
+            <h2>Limitation of Liability</h2>
             <p>To the fullest extent permitted by law, Crisis Ready Solutions LLC and its owners, employees, and agents will not be liable for:</p>
             <ul>
               <li>Any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Site or participation in the Services.</li>
@@ -84,42 +71,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <p>Nothing in these Terms limits any liability that cannot be limited under applicable law.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Indemnification</h2>
+          <div>
+            <h2>Indemnification</h2>
             <p>You agree to indemnify and hold harmless Crisis Ready Solutions LLC from any claims, damages, losses, liabilities, and expenses (including reasonable attorneys’ fees) arising from your use of the Site or Services, your violation of these Terms, or your violation of any rights of another person or entity.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Intellectual Property</h2>
+          <div>
+            <h2>Intellectual Property</h2>
             <p>The Site and its content (including text, graphics, logos, and layout) are owned or licensed by Crisis Ready Solutions LLC and protected by applicable intellectual property laws. You may not copy, reproduce, modify, or distribute our content without our prior written consent, except as reasonably necessary to use the Site or participate in training.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Third-Party Links and Services</h2>
+          <div>
+            <h2>Third-Party Links and Services</h2>
             <p>Our Site may link to third-party sites or services (such as Facebook or mapping/booking tools). We are not responsible for the content, policies, or practices of those third parties; your use of their services is at your own risk.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Changes to the Site or Terms</h2>
+          <div>
+            <h2>Changes to the Site or Terms</h2>
             <p>We may update, suspend, or discontinue any part of the Site or Services at any time. We may update these Terms from time to time. The updated Terms will be posted on this page with a revised “Effective Date”. Your continued use of the Site or Services after changes are posted constitutes your acceptance of the updated Terms.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Governing Law and Dispute Resolution</h2>
+          <div>
+            <h2>Governing Law and Dispute Resolution</h2>
             <p>These Terms are governed by the laws of the State of Florida, without regard to conflicts of laws principles. Any dispute arising out of or related to these Terms, the Site, or the Services will be brought in the state or federal courts located in Florida, and you consent to the jurisdiction of those courts.</p>
           </div>
 
-          <div class="mb-5">
-            <h2 class="h4 fw-bold">Contact Information</h2>
+          <div>
+            <h2>Contact Information</h2>
             <p>For questions about these Terms, contact:</p>
-            <ul class="list-unstyled">
-              <li><strong>Email:</strong> info@crisisreadysolutions.com</li>
-              <li><strong>Phone:</strong> (740) 334-7077</li>
+            <ul>
+              <li><strong>Email:</strong> <a href={'mailto:'+brand.email}>{brand.email}</a></li>
+              <li><strong>Phone:</strong> <a href={'tel:'+brand.tel}>{brand.phone}</a></li>
               <li><strong>Website:</strong> <a href="https://crisisreadysolutions.com">https://crisisreadysolutions.com</a></li>
             </ul>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </article>
 </BaseLayout>

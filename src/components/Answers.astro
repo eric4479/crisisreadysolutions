@@ -1,0 +1,9 @@
+---
+import type { Answer } from '../data/site';
+interface Props { items: Answer[] }
+const { items } = Astro.props;
+---
+<section class="wrap section split" id="faq">
+  <div><p class="tag">Before you book</p><h2>Group training FAQs</h2></div>
+  <div>{items.map(({q,a})=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
+</section>

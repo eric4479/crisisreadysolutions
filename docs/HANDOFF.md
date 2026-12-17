@@ -1,0 +1,47 @@
+# HANDOFF.md — for the next agent
+
+## Where this work lives
+
+- Repo `eric4479/crisisreadysolutions`, branch **`preview/group-training`** (branched from `feat/astro-migration`, which already contains `main`).
+- `main` → GitHub Pages workflow + a **Cloudflare Worker** (`crisisreadysolutions`) serves `crisisreadysolutions.com` and `www`. **Do not touch the Worker** during preview work.
+- Local clone used here: `/home/ubuntu/crs-group-preview` (a `git worktree` of `/home/ubuntu/crs-work`).
+
+## Commands
+
+```bash
+npm ci
+npm run build                                   # → dist/
+npm run serve                                   # http://127.0.0.1:4379
+npm test                                        # node --test tests/site.test.mjs
+npm run typecheck                               # tsc -p tsconfig.check.json (src/**/*.ts)
+npm run journey                                 # Playwright journeys against a served dist/
+npm run gate                                    # axe + layout + assets + sitemap on dist/
+```
+
+## What exists in the branch
+
+1. **New design system** (`src/styles/global.css`, `src/styles/planner.css`) — self-hosted fonts, paper/red/navy tokens, 8pt rhythm, documented in `docs/DESIGN.md`.
+2. **Group-first homepage** — 12-person recommendation, course shortlist, FAQ (`src/data/site.ts`).
+3. **Six course pages** (`src/data/courses.ts` → `/services/{id}/`) with `Course` schema and list rates carried over from the live services page.
+4. **Eight service-area pages** with new, city-specific preparation notes (no invented addresses).
+5. **Two-step planner** (`/book/`) with estimate, date validation, route selection (simulated checkout / quote / invoice).
+6. **Organizer dashboard** (`/dashboard/`) — device-local plans, date edit, renewal reminder with downloadable ICS, delete.
+7. **SEO/AEO plumbing** — JSON-LD graph, breadcrumbs, canonical URLs, legacy 301s, filtered sitemap, `noindex` preview guards.
+8. **Tests** — static assertions (`tests/site.test.mjs`) and Playwright journeys (`tools/webgate/organizer.cjs`).
+
+## Known issues / decisions to carry forward
+
+- **`astro check` is unusable in this environment.** `@astrojs/check` 0.9.12 → `@astrojs/language-server` 2.17.4 fails with `(0, astro2tsx_1.convertToTsx) is not a function` (it requires `@astrojs/astro2tsx` 0.1.6, whose WASM converter does not load under Node 26). It was removed from `devDependencies`; strict TS checking of `src/**/*.ts` is done with `tsc -p tsconfig.check.json` instead. Revisit when upstream supports Node 26, or pin an older Node in CI.
+- **Do not merge to `main` without the release gate.** Verify the branch, get the owner's approval, then deploy and confirm the live domain serves the new CSS (a green deploy is not proof).
+- **Nothing in the branch is monetary.** The checkout is a simulation with no card fields; keep it that way until Stripe is wired and `brand.mode` flips to `live`.
+- **No fabricated trust signals.** No testimonials, ratings, pass rates or addresses were introduced. The Google reviews link points to the real search page.
+- **Pricing is a single source** (`src/data/courses.ts`). Production must resolve price server-side; never certify a browser total.
+- **12 is a recommendation, not a cap.** Do not turn it into an eligibility rule without client confirmation (`PRD.md §6`).
+
+## Definition of done for phase 2
+
+- `POST /api/checkout` + Stripe webhook with idempotency; receipts; refunds.
+- Availability endpoint with real holds in `America/New_York`.
+- Organizer authentication replacing `localStorage`, with server-side plans.
+- Renewal reminders on a schedule, with unsubscribe and audit logging.
+- All of the above covered by integration tests, plus the existing gate still at zero blocking findings.
