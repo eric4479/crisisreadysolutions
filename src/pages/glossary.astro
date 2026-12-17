@@ -1,47 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Crisis Ready Solutions Emergency Medical Glossary - Learn key CPR, First Aid, and AHA terminology to understand life-saving techniques and emergency response.">
-  <meta name="keywords" content="CPR glossary, First Aid terms, AED, BLS, ECC, emergency medical terminology, CPR training terms">
-  <title>Emergency Medical Glossary - Crisis Ready Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link href="style.css" rel="stylesheet" type="text/css" />
-</head>
-<body>
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">
-        <img src="assets/logo.svg" alt="Crisis Ready Solutions Logo" class="logo">
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="index.html">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="services.html">Services</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="about.html">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="contact.html">Contact</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
 
+<BaseLayout
+  title="Emergency Medical Glossary - Crisis Ready Solutions"
+  description="Crisis Ready Solutions Emergency Medical Glossary - learn key CPR, First Aid, and AHA terminology to understand life-saving techniques and emergency response."
+  active={null}
+>
   <!-- Page Header -->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(135deg, rgba(217, 83, 79, 0.9), rgba(45, 25, 60, 0.9)), url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80'); background-size: cover; background-position: center; margin-top: 76px;">
+  <header class="page-header py-5 mb-5" style="background: linear-gradient(135deg, rgba(217, 83, 79, 0.9), rgba(45, 25, 60, 0.9)), url('/assets/glossary-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
     <div class="container">
       <div class="row">
         <div class="col-lg-8 mx-auto text-center text-white">
@@ -256,7 +223,6 @@
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -275,7 +241,7 @@
                   <i class="fas fa-book text-primary mb-3" style="font-size: 2.5rem;"></i>
                   <h5 class="card-title">Training Resources</h5>
                   <p class="card-text">Explore our comprehensive CPR and First Aid training programs.</p>
-                  <a href="services.html" class="btn btn-outline-primary">View Services</a>
+                  <a href="/services/" class="btn btn-outline-primary">View Services</a>
                 </div>
               </div>
             </div>
@@ -295,7 +261,7 @@
                   <i class="fas fa-phone text-success mb-3" style="font-size: 2.5rem;"></i>
                   <h5 class="card-title">Get Certified</h5>
                   <p class="card-text">Ready to get trained? Schedule your CPR or First Aid certification.</p>
-                  <a href="contact.html" class="btn btn-outline-success">Contact Us</a>
+                  <a href="/contact/" class="btn btn-outline-success">Contact Us</a>
                 </div>
               </div>
             </div>
@@ -304,48 +270,4 @@
       </div>
     </div>
   </section>
-
-  <!-- Footer -->
-  <footer class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <img src="assets/logo-white.svg" alt="Crisis Ready Solutions Logo" class="footer-logo mb-4">
-          <p>Your one stop for CPR and First aid training in Central Florida. Veteran owned and operated.</p>
-        </div>
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <h5>Contact Us</h5>
-          <ul class="list-unstyled footer-contact">
-            <li><a href="mailto:info@crisisreadysolutions.com"><i class="fas fa-envelope me-2"></i>info@crisisreadysolutions.com</a></li>
-            <li><a href="tel:7403347077"><i class="fas fa-phone me-2"></i>(740) 334-7077</a></li>
-            <li><a href="https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/" target="_blank" rel="noopener"><i class="fab fa-facebook me-2"></i>Crisis Ready Solutions LLC</a></li>
-          </ul>
-        </div>
-        <div class="col-lg-4">
-          <h5>Quick Links</h5>
-          <ul class="list-unstyled footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="glossary.html">Glossary</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <hr class="my-4">
-      <div class="row">
-        <div class="col-md-6 text-center text-md-start">
-          <p class="small mb-0">&copy; 2023 Crisis Ready Solutions LLC. All rights reserved.</p>
-        </div>
-        <div class="col-md-6 text-center text-md-end">
-          <span class="me-3 text-white-50 small">Privacy Policy</span>
-          <a href="terms.html" class="text-white-50 small text-decoration-none">Terms of Service</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+</BaseLayout>

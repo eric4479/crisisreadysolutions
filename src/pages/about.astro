@@ -1,47 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn about Crisis Ready Solutions and our experienced instructor George Roat. Veteran-owned CPR and First Aid training in Central Florida.">
-  <title>About Us - Crisis Ready Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link href="style.css" rel="stylesheet" type="text/css" />
-</head>
-<body>
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">
-        <img src="assets/logo.svg" alt="Crisis Ready Solutions Logo" class="logo">
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="index.html">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="services.html">Services</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="about.html">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="contact.html">Contact</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-
+<BaseLayout
+  title="About Us - Crisis Ready Solutions"
+  description="Learn about Crisis Ready Solutions and instructor George Roat. Veteran-owned CPR and First Aid training in Central Florida, HSI-certified and AHA-aligned."
+  active="about"
+>
   <!-- Page Header -->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('assets/about-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
+  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/assets/about-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
     <div class="container">
       <div class="row">
         <div class="col-lg-8 mx-auto text-center text-white">
@@ -57,7 +24,7 @@
     <div class="container">
       <div class="row align-items-center">
         <div class="col-lg-6 mb-5 mb-lg-0">
-          <img src="assets/instructor-placeholder.svg" alt="George Roat - Firefighter/Paramedic (Retired)" class="img-fluid rounded shadow">
+          <img src="/assets/instructor-placeholder.svg" alt="George Roat - Firefighter/Paramedic (Retired)" class="img-fluid rounded shadow" />
         </div>
         <div class="col-lg-6">
           <div class="ps-lg-5">
@@ -197,7 +164,7 @@
           <h2 class="mb-4">AHA-Aligned Training Philosophy</h2>
           <p class="lead mb-3">Crisis Ready Solutions is committed to teaching CPR and First Aid techniques that follow the latest <strong>American Heart Association (AHA)</strong> guidelines and standards.</p>
           <p>As an HSI-certified training provider, we ensure that every course we deliver is aligned with AHA's evidence-based protocols, which are updated every five years based on the latest scientific research. This means you're learning the most effective, proven techniques used by medical professionals and emergency response teams worldwide.</p>
-          
+
           <h5 class="mt-4 mb-3">What This Means for You:</h5>
           <ul class="list-unstyled">
             <li class="mb-3"><i class="fas fa-check-circle text-success me-3" style="font-size: 1.2rem;"></i><span><strong>Evidence-Based Learning:</strong> Techniques proven to improve survival rates from cardiac arrest</span></li>
@@ -206,7 +173,7 @@
             <li class="mb-3"><i class="fas fa-check-circle text-success me-3" style="font-size: 1.2rem;"></i><span><strong>Continuous Updates:</strong> We stay current with the latest AHA guidelines to provide you cutting-edge training</span></li>
           </ul>
 
-          <a href="why-aha.html" class="btn btn-primary mt-4">Learn More About AHA Training</a>
+          <a href="/why-aha/" class="btn btn-primary mt-4">Learn More About AHA Training</a>
         </div>
         <div class="col-lg-6">
           <div class="aha-certification-box p-5 rounded-3" style="background: white; border: 3px solid var(--primary-color); box-shadow: 0 10px 40px rgba(217, 83, 79, 0.15);">
@@ -215,14 +182,14 @@
             </div>
             <h4 class="text-center mb-4">HSI-Certified & AHA-Aligned</h4>
             <p class="text-center text-muted mb-4">Crisis Ready Solutions delivers HSI-certified CPR and First Aid training aligned with American Heart Association guidelines through Heart & Stroke International.</p>
-            
+
             <div class="cert-benefits">
               <p class="small mb-2"><strong><i class="fas fa-shield-alt me-2 text-success"></i>Quality Assurance</strong></p>
               <p class="small text-muted mb-3">Our curriculum and instruction meet rigorous international standards for emergency response training.</p>
-              
+
               <p class="small mb-2"><strong><i class="fas fa-graduation-cap me-2 text-success"></i>Recognized Credentials</strong></p>
               <p class="small text-muted mb-3">Your certification is recognized by employers, schools, and organizations nationwide.</p>
-              
+
               <p class="small mb-2"><strong><i class="fas fa-sync-alt me-2 text-success"></i>Current &amp; Updated</strong></p>
               <p class="small text-muted">We maintain current certification and teach the latest AHA protocols.</p>
             </div>
@@ -241,7 +208,7 @@
           <div class="card testimonial-card h-100">
             <div class="card-body">
               <div class="d-flex align-items-center mb-4">
-                <img src="assets/testimonial-1.jpg" alt="Client Testimonial" class="rounded-circle me-3" width="60" height="60" decoding="async" loading="eager">
+                <img src="/assets/testimonial-1.jpg" alt="Client Testimonial" class="rounded-circle me-3" width="60" height="60" decoding="async" loading="eager" />
                 <div>
                   <h5 class="mb-0">Sarah Johnson</h5>
                   <p class="text-muted mb-0">HR Manager</p>
@@ -262,7 +229,7 @@
           <div class="card testimonial-card h-100">
             <div class="card-body">
               <div class="d-flex align-items-center mb-4">
-                <img src="assets/testimonial-2.jpg" alt="Client Testimonial" class="rounded-circle me-3" width="60" height="60" decoding="async" loading="lazy">
+                <img src="/assets/testimonial-2.jpg" alt="Client Testimonial" class="rounded-circle me-3" width="60" height="60" decoding="async" loading="lazy" />
                 <div>
                   <h5 class="mb-0">Michael Torres</h5>
                   <p class="text-muted mb-0">Small Business Owner</p>
@@ -290,54 +257,9 @@
         <div class="col-lg-10 text-center">
           <h2 class="mb-4">Ready to Get Started?</h2>
           <p class="lead mb-4">Schedule your CPR and First Aid training today. No class too small, group discounts for classes over 6.</p>
-          <a href="contact.html" class="btn btn-primary btn-lg px-5">Contact Us Now</a>
+          <a href="/contact/" class="btn btn-primary btn-lg px-5">Contact Us Now</a>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- Footer -->
-  <footer class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <img src="assets/logo-white.svg" alt="Crisis Ready Solutions Logo" class="footer-logo mb-4">
-          <p>Your one stop for CPR and First aid training in Central Florida. Veteran owned and operated.</p>
-        </div>
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <h5>Contact Us</h5>
-          <ul class="list-unstyled footer-contact">
-            <li><a href="mailto:info@crisisreadysolutions.com"><i class="fas fa-envelope me-2"></i>info@crisisreadysolutions.com</a></li>
-            <li><a href="tel:7403347077"><i class="fas fa-phone me-2"></i>(740) 334-7077</a></li>
-            <li><a href="https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/" target="_blank" rel="noopener"><i class="fab fa-facebook me-2"></i>Crisis Ready Solutions LLC</a></li>
-          </ul>
-        </div>
-        <div class="col-lg-4">
-          <h5>Quick Links</h5>
-          <ul class="list-unstyled footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="glossary.html">Glossary</a></li>
-            <li><a href="why-aha.html">Why AHA</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <hr class="my-4">
-      <div class="row">
-        <div class="col-md-6 text-center text-md-start">
-          <p class="small mb-0">&copy; 2023 Crisis Ready Solutions LLC. All rights reserved.</p>
-        </div>
-        <div class="col-md-6 text-center text-md-end">
-          <span class="me-3 text-white-50 small">Privacy Policy</span>
-          <a href="terms.html" class="text-white-50 small text-decoration-none">Terms of Service</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+</BaseLayout>

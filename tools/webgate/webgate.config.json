@@ -1,5 +1,5 @@
 {
-  "siteDir": ".",
+  "siteDir": "dist",
   "pages": [],
   "testMobile": true,
   "failOn": {
@@ -14,5 +14,5 @@
     "axeSeriousOrCritical": true
   },
   "axeTags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-  "excludePages": ["/privacy.html", "/terms.html"]
+  "excludePages": []
 }

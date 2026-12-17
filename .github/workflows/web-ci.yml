@@ -24,7 +24,11 @@ jobs:
         with:
           node-version: "20"
           cache: npm
-          cache-dependency-path: tools/webgate/package-lock.json
+
+      - name: Install site deps & build Astro
+        run: |
+          npm ci
+          npm run build
 
       - name: Install gate deps
         working-directory: tools/webgate
@@ -34,8 +38,8 @@ jobs:
         working-directory: tools/webgate
         run: npx playwright install --with-deps chromium
 
-      - name: Run web gate
-        run: node tools/webgate/webgate.js --dir . --out webgate-report
+      - name: Run web gate (dist)
+        run: node tools/webgate/webgate.js --dir dist --out webgate-report
 
       - name: Upload gate report
         if: always()
@@ -43,4 +47,12 @@ jobs:
         with:
           name: webgate-report
           path: webgate-report/
+          if-no-files-found: warn
+
+      - name: Upload build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-build
+          path: dist/
           if-no-files-found: warn

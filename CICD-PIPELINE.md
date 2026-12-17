@@ -14,9 +14,10 @@ This follows the `web-release-gate` and `web-layout-verification` skills:
 
 On every pull request and branch push (and manually):
 
-1. **Checkout & setup** — Node + gate dependencies (playwright, axe-core).
-2. **Serve the site** — the gate starts a local static server for the site dir
-   (no separate server needed; works for build-step sites by pointing at `dist/`).
+1. **Checkout & setup** — Node + site deps, build the site (`npm ci && npm run build`
+   for Astro), then gate dependencies (playwright, axe-core).
+2. **Build & serve** — for Astro/build-step sites the build outputs to `dist/`; the
+   gate starts a local static server for that dir (no separate server needed).
 3. **Run checks** (desktop 1512×900 + mobile 390×844, scrolling to trigger lazy images):
    - **Asset integrity** — every same-origin resource returns 200 (no 404s/failed requests).
    - **Image audit** — broken images, missing `alt`, missing `width`/`height`.
@@ -50,8 +51,11 @@ missing `<title>`, multiple `<h1>`, axe serious/critical. Warnings: missing
 - `tools/webgate/webgate.js` — the gate (serve → check → axe → report → exit code).
 - `tools/webgate/webgate.config.json` — per-site thresholds/exclusions.
 - `tools/webgate/package.json` + `package-lock.json` — gate deps.
-- `.github/workflows/web-ci.yml` — runs the gate on PR + push; uploads the report.
-- `.gitignore` — excludes `node_modules/` and `webgate-report/`.
+- `.github/workflows/web-ci.yml` — builds Astro (`npm ci && npm run build`) then runs
+  the gate on `dist/`; uploads the report + build output.
+- `package.json` / `astro.config.mjs` / `public/` — Astro site (sources in `src/`,
+  static assets in `public/`).
+- `.gitignore` — excludes `.astro/`, `dist/`, `node_modules/`, `legacy/`, `webgate-report/`.
 
 ## 3. Using it for any project
 
@@ -77,8 +81,14 @@ Per `web-release-gate`:
 - **Merge → deploy → confirm live** serves the new code (fetch the built asset, not
   just deploy status).
 
-## 5. What this gate caught on Crisis Ready Solutions (branch `fix/site-audit-fixes`)
+## 5. What this gate caught on Crisis Ready Solutions
 
+### Astro migration (`feat/astro-migration`)
+- Ported all 8 static pages to Astro (identical markup/classes + `public/style.css`
+  + `public/script.js`, so the look and the hero flashing-lights animation are preserved),
+  self-hosted Bootstrap 5.3.0 + Font Awesome 6.0.0 (no CDN), fixed the pre-existing
+  pricing `</h1>`→`</h2>` tag error, and added 8 location pages + a hub via a dynamic
+  route. Built 17 pages; web gate **PASS (0 blocking)**; sitemap + robots generated.
 - A width/height injection that had swallowed closing quotes and polluted `alt`/`class`
   attributes (caught as missing dimensions/alt integrity) → repaired by restoring and
   re-applying safely.

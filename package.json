@@ -1,0 +1,19 @@
+{
+  "name": "crisis-ready-solutions",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Crisis Ready Solutions - CPR/AED/First Aid training in Central Florida",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@fortawesome/fontawesome-free": "^6.0.0",
+    "bootstrap": "^5.3.0"
+  }
+}

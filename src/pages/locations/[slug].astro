@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { locations } from '../../data/locations';
+
+export function getStaticPaths() {
+  return locations.map((loc) => ({
+    params: { slug: loc.slug },
+    props: { loc },
+  }));
+}
+
+const { loc } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: `Crisis Ready Solutions LLC - ${loc.name} Training`,
+  description: loc.blurb,
+  url: `https://crisisreadysolutions.com/locations/${loc.slug}/`,
+  telephone: '+1-740-334-7077',
+  email: 'info@crisisreadysolutions.com',
+  areaServed: { '@type': 'City', name: loc.name },
+};
+
+const faqs = [
+  {
+    q: `Do you provide CPR and First Aid training in ${loc.name}?`,
+    a: `Yes. Crisis Ready Solutions provides on-site CPR, AED, and First Aid training in ${loc.name} and the surrounding ${loc.region} area. We come to your location.`,
+  },
+  {
+    q: 'How long does a typical training session take?',
+    a: 'CPR/AED training typically takes 2-3 hours, First Aid 4-6 hours, and combined CPR/First Aid 6-8 hours (can be split). We adjust the schedule to your group and availability.',
+  },
+  {
+    q: 'Are group or corporate discounts available?',
+    a: 'Yes. Group discounts are available for classes of 6 or more, and we offer customized corporate training for businesses, schools, and organizations in the {loc.name} area.',
+  },
+];
+---
+
+<BaseLayout
+  title={`${loc.name} CPR & First Aid Training - Crisis Ready Solutions`}
+  description={`On-site CPR, AED, and First Aid training in ${loc.name}, ${loc.region}. HSI-certified, AHA-aligned training delivered to your location. Contact Crisis Ready Solutions to schedule.`}
+  schema={JSON.stringify(schema)}
+>
+  <header class="page-header py-5 mb-5" style="background: linear-gradient(135deg, rgba(217, 83, 79, 0.9), rgba(45, 25, 60, 0.9)); background-size: cover; background-position: center; margin-top: 76px;">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8 mx-auto text-center text-white">
+          <h1 class="fw-bold display-4">{loc.name} CPR &amp; First Aid Training</h1>
+          <p class="lead">On-site training in {loc.name} and {loc.region}</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <p class="lead mb-4">{loc.blurb}</p>
+
+          <h2 class="mb-4">Our Training in {loc.name}</h2>
+          <div class="row g-4 mb-5">
+            <div class="col-md-6">
+              <div class="card h-100 feature-card">
+                <div class="card-body">
+                  <i class="fas fa-heartbeat text-primary mb-2" style="font-size: 1.75rem;"></i>
+                  <h4 class="card-title h5">CPR/AED Training</h4>
+                  <p class="card-text small">Adult, child, and infant CPR plus AED operation. 2-3 hours. HSI-certified, AHA-aligned.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100 feature-card">
+                <div class="card-body">
+                  <i class="fas fa-first-aid text-success mb-2" style="font-size: 1.75rem;"></i>
+                  <h4 class="card-title h5">First Aid Training</h4>
+                  <p class="card-text small">Bleeding, shock, burns, fractures, and sudden illness. 4-6 hours. HSI-certified, AHA-aligned.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100 feature-card">
+                <div class="card-body">
+                  <i class="fas fa-user-md text-info mb-2" style="font-size: 1.75rem;"></i>
+                  <h4 class="card-title h5">Combined CPR/First Aid</h4>
+                  <p class="card-text small">Full emergency response in one course. 6-8 hours (splittable). Ideal for workplaces and childcare.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100 feature-card">
+                <div class="card-body">
+                  <i class="fas fa-users text-warning mb-2" style="font-size: 1.75rem;"></i>
+                  <h4 class="card-title h5">Corporate & Group</h4>
+                  <p class="card-text small">Tailored on-site training for businesses and organizations. Flexible scheduling, group discounts for 6+.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-5">
+            <div class="col-lg-10 mx-auto">
+              <div class="alert alert-info p-4">
+                <h5 class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>On-Site Throughout {loc.region}</h5>
+                <p class="mb-0">We travel to your {loc.name} location or another convenient spot in the area. There is no additional charge for on-site training within our service area, and we offer flexible scheduling including evenings and weekends.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-5">
+            <div class="col-lg-10 mx-auto">
+              <h2 class="mb-4">Frequently Asked Questions - {loc.name}</h2>
+              <div class="accordion" id="faq{loc.slug}">
+                {faqs.map((faq, i) => (
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id={`faqhead${i}`}>
+                      <button class="accordion-button ${i === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target={`#faqcollapse${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`faqcollapse${i}`}>
+                        {faq.q}
+                      </button>
+                    </h2>
+                    <div id={`faqcollapse${i}`} class={`accordion-collapse collapse ${i === 0 ? 'show' : ''}`} aria-labelledby={`faqhead${i}`} data-bs-parent={`#faq{loc.slug}`}>
+                      <div class="accordion-body">{faq.a.replace('{loc.name}', loc.name)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+              <h2 class="mb-4">Ready to Train in {loc.name}?</h2>
+              <p class="lead mb-4">Contact us to schedule on-site CPR, AED, or First Aid training for your {loc.name} team or organization.</p>
+              <a href="/contact/" class="btn btn-primary btn-lg px-5 me-3">Schedule Training</a>
+              <a href="/services/" class="btn btn-outline-primary btn-lg">View All Services</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,47 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Contact Crisis Ready Solutions for CPR and First Aid training in Central Florida. Schedule your personalized training today.">
-  <title>Contact Us - Crisis Ready Solutions</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link href="style.css" rel="stylesheet" type="text/css" />
-</head>
-<body>
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">
-        <img src="assets/logo.svg" alt="Crisis Ready Solutions Logo" class="logo">
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="index.html">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="services.html">Services</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="about.html">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="contact.html">Contact</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How long does a typical training session last?',
+      acceptedAnswer: { '@type': 'Answer', text: 'CPR/AED training typically takes 2-3 hours, while full First Aid training can take 4-6 hours. Combined CPR/First Aid courses are usually completed in a full day (6-8 hours). However, we can adjust the schedule based on your group needs and availability.' },
+    },
+    {
+      '@type': 'Question',
+      name: 'How many people can be trained in a single session?',
+      acceptedAnswer: { '@type': 'Answer', text: 'We can accommodate groups of all sizes. For optimal learning, we recommend classes of 6-12 participants, but we are flexible to work with your needs. Group discounts are available for classes with more than 6 participants.' },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do you provide certification upon completion?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Yes, all participants who successfully complete our training receive certification cards that are valid for 2 years. Our training follows HSI standards aligned with AHA Guidelines, which are widely recognized by employers and organizations.' },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do you travel to our location for training?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Yes! We provide on-site training throughout Central Florida. This allows your team to learn in a familiar environment and eliminates the need for travel. There is no additional charge for this service within our service area.' },
+    },
+    {
+      '@type': 'Question',
+      name: 'What should participants wear to training?',
+      acceptedAnswer: { '@type': 'Answer', text: 'Participants should wear comfortable clothing that allows for movement, as CPR training involves kneeling beside manikins. Casual business attire is fine, but consider bringing a sweater as room temperatures can vary.' },
+    },
+  ],
+};
+---
 
+<BaseLayout
+  title="Contact Us - Crisis Ready Solutions"
+  description="Contact Crisis Ready Solutions for CPR and First Aid training in Central Florida. Schedule your personalized on-site training today."
+  active="contact"
+  schema={JSON.stringify(schema)}
+>
   <!-- Page Header -->
-  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('assets/contact-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
+  <header class="page-header py-5 mb-5" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/assets/contact-header.jpg'); background-size: cover; background-position: center; margin-top: 76px;">
     <div class="container">
       <div class="row">
         <div class="col-lg-8 mx-auto text-center text-white">
@@ -79,11 +79,11 @@
             </div>
           </div>
         </div>
-        
+
         <div class="col-lg-5">
           <div class="contact-info-card">
             <h2 class="mb-4">Get In Touch</h2>
-            
+
             <div class="contact-info-item">
               <i class="fas fa-envelope contact-info-icon"></i>
               <div>
@@ -91,7 +91,7 @@
                 <p><a href="mailto:info@crisisreadysolutions.com">info@crisisreadysolutions.com</a></p>
               </div>
             </div>
-            
+
             <div class="contact-info-item">
               <i class="fas fa-phone-alt contact-info-icon"></i>
               <div>
@@ -99,7 +99,7 @@
                 <p><a href="tel:7403347077">(740) 334-7077</a></p>
               </div>
             </div>
-            
+
             <div class="contact-info-item">
               <i class="fab fa-facebook contact-info-icon"></i>
               <div>
@@ -107,7 +107,7 @@
                 <p><a href="https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/" target="_blank" rel="noopener">Crisis Ready Solutions LLC</a></p>
               </div>
             </div>
-            
+
             <div class="mt-5">
               <h4 class="mb-3">Why Choose Us</h4>
               <ul class="list-unstyled">
@@ -128,7 +128,7 @@
   <section class="py-5 bg-light">
     <div class="container">
       <h2 class="text-center mb-5">Frequently Asked Questions</h2>
-      
+
       <div class="row justify-content-center">
         <div class="col-lg-8">
           <div class="accordion" id="faqAccordion">
@@ -144,7 +144,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="accordion-item">
               <h2 class="accordion-header" id="headingTwo">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
@@ -157,7 +157,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="accordion-item">
               <h2 class="accordion-header" id="headingThree">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
@@ -170,7 +170,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="accordion-item">
               <h2 class="accordion-header" id="headingFour">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
@@ -183,7 +183,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="accordion-item">
               <h2 class="accordion-header" id="headingFive">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
@@ -201,49 +201,4 @@
       </div>
     </div>
   </section>
-
-  <!-- Footer -->
-  <footer class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <img src="assets/logo-white.svg" alt="Crisis Ready Solutions Logo" class="footer-logo mb-4">
-          <p>Your one stop for CPR and First aid training in Central Florida. Veteran owned and operated.</p>
-        </div>
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <h5>Contact Us</h5>
-          <ul class="list-unstyled footer-contact">
-            <li><a href="mailto:info@crisisreadysolutions.com"><i class="fas fa-envelope me-2"></i>info@crisisreadysolutions.com</a></li>
-            <li><a href="tel:7403347077"><i class="fas fa-phone me-2"></i>(740) 334-7077</a></li>
-            <li><a href="https://www.facebook.com/Crisis-Ready-Solutions-llc-61569373581001/" target="_blank" rel="noopener"><i class="fab fa-facebook me-2"></i>Crisis Ready Solutions LLC</a></li>
-          </ul>
-        </div>
-        <div class="col-lg-4">
-          <h5>Quick Links</h5>
-          <ul class="list-unstyled footer-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="glossary.html">Glossary</a></li>
-            <li><a href="why-aha.html">Why AHA</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <hr class="my-4">
-      <div class="row">
-        <div class="col-md-6 text-center text-md-start">
-          <p class="small mb-0">&copy; 2023 Crisis Ready Solutions LLC. All rights reserved.</p>
-        </div>
-        <div class="col-md-6 text-center text-md-end">
-          <a href="privacy.html" class="me-3 text-white-50 small text-decoration-none">Privacy Policy</a>
-          <a href="terms.html" class="text-white-50 small text-decoration-none">Terms of Service</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+</BaseLayout>
