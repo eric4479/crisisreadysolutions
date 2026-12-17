@@ -283,7 +283,7 @@ body {
   background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.9)), url('assets/hero-training.jpg');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  background-attachment: scroll;
   color: white;
   height: 100vh;
   padding-top: 80px;
@@ -320,6 +320,16 @@ body {
   0% { left: -100%; }
   50% { left: 100%; }
   100% { left: -100%; }
+}
+
+/* Respect reduced-motion: stop the flashing-light sweep and large animations */
+@media (prefers-reduced-motion: reduce) {
+  #hero::before { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 /* Glass Effect for Cards */
@@ -560,7 +570,7 @@ body {
   background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1633613286991-611fe299c4be?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  background-attachment: scroll;
   color: white;
   position: relative;
   overflow: hidden;
