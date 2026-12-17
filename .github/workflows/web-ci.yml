@@ -36,7 +36,7 @@ jobs:
 
       - name: Install Chromium
         working-directory: tools/webgate
-        run: npx playwright install --with-deps chromium
+        run: npx --no-install playwright install --with-deps chromium
 
       - name: Run web gate (dist)
         run: node tools/webgate/webgate.js --dir dist --out webgate-report
