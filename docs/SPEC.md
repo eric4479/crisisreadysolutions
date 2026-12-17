@@ -14,7 +14,7 @@
 |---|---|---|
 | `/` | group-first homepage, 12-person recommendation, FAQ | yes |
 | `/services/` | six-course comparison with prices | yes |
-| `/services/{id}/` | course detail + `Course` schema (combined, adult, ages, pediatric, child-aid, bls) | yes |
+| `/services/{id}/` | course detail + `Course` schema (first-aid-cpr-aed, cpr-aed, cpr-aed-all-ages, pediatric-cpr-aed, pediatric-first-aid, bls) — names verbatim from the client's pricing table | yes |
 | `/locations/`, `/locations/{slug}/` | 8 service areas + prep notes | yes |
 | `/about/`, `/why-aha/`, `/glossary/`, `/contact/` | trust, credential guide, glossary, human contact | yes |
 | `/book/` | two-step planner → estimate + route | no |

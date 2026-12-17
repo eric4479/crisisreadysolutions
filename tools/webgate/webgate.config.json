@@ -13,6 +13,19 @@
     "multipleH1": true,
     "axeSeriousOrCritical": true
   },
-  "axeTags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-  "excludePages": []
+  "axeTags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "excludePages": [
+    "/about.html",
+    "/contact.html",
+    "/glossary.html",
+    "/privacy.html",
+    "/services.html",
+    "/terms.html",
+    "/why-aha.html"
+  ]
 }

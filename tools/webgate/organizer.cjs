@@ -53,7 +53,7 @@ const base = process.env.DEMO || 'http://127.0.0.1:4379';
   await p.reload();
   await p.getByText(/Jan 25, 2038/).waitFor();
   for(const mode of ['quote','invoice']) {
-    await p.goto(base+'/book/?course=pediatric&city=titusville&route='+mode);
+    await p.goto(base+'/book/?course=pediatric-cpr-aed&city=titusville&route='+mode);
     assert.equal(await field('route').inputValue(),mode);
     assert.equal(await field('total').textContent(),'$420');
     await field('date').fill('2038-04-09');

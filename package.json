@@ -5,7 +5,7 @@
   "description": "Crisis Ready Solutions - CPR/AED/First Aid training in Central Florida",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/legacy-redirects.mjs",
     "preview": "astro preview",
     "serve": "python3 -m http.server 4379 --bind 127.0.0.1 --directory dist",
     "test": "node --test tests/site.test.mjs",

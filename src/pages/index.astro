@@ -21,10 +21,10 @@ import {answers,brand} from '../data/site';
   <section class="wrap section split" id="services">
     <div><p class="tag">Your training options</p><h2>What does your team need?</h2><p>All courses are taught on site. Choose the skills and age groups your workplace requires.</p><a href="/services/">See all courses and rates →</a></div>
     <div class="list">{[
-      ['Adult First Aid + CPR/AED','Workplaces covering both injuries and cardiac emergencies','combined'],
-      ['CPR/AED','Adult or all-ages options for staff and volunteers','adult'],
-      ['Pediatric training','Childcare teams, teachers and coaches','pediatric'],
-      ['Basic Life Support','Clinical teams that accept HSI BLS','bls']
+      ['HSI Adult First Aid/CPR w/AED','First aid plus adult CPR and AED, in one class','first-aid-cpr-aed'],
+      ['HSI CPR/AED All Ages','Adults, children and infants','cpr-aed-all-ages'],
+      ['HSI Pediatric CPR/AED and First Aid','Childcare teams, teachers and coaches','pediatric-cpr-aed'],
+      ['Basic Life Support (BLS)','Clinical teams that accept HSI BLS','bls']
     ].map(([name,audience,id])=><a href={'/services/'+id+'/'}><span><strong>{name}</strong>{audience}</span><span aria-hidden="true">→</span></a>)}</div>
   </section>
   <section class="tint" id="instructor"><div class="wrap section split">

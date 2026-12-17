@@ -16,12 +16,12 @@ test('preview names the group recommendation and exposes matching FAQs without r
   for (const faq of faqs) for (const text of [faq.name,faq.acceptedAnswer.text]) assert.ok(home.replaceAll('&amp;', '&').includes(text), text);
 });
 test('course details use the six published rates and link to a preselected plan',()=>{
-  const rates={combined:55,adult:45,ages:45,pediatric:35,'child-aid':30,bls:60};
+  const rates={'first-aid-cpr-aed':55,'cpr-aed':45,'cpr-aed-all-ages':45,'pediatric-cpr-aed':35,'pediatric-first-aid':30,bls:60};
   for (const [id,rate] of Object.entries(rates)) {
     assert.ok(existsSync(`dist/services/${id}/index.html`),id+' page');
     const html=page(`services/${id}/`);
     const course=graph(html).find(item=>item['@type']==='Course');
-    assert.ok(html.includes(course.name) && html.includes('$'+rate) && html.includes('/book/?course='+id));
+    assert.ok(html.includes(course.name.replaceAll('&','&amp;')) && html.includes('$'+rate) && html.includes('/book/?course='+id));
     assert.ok(page('services/').includes('/services/'+id+'/'));
   }
 });
@@ -41,5 +41,11 @@ test('one business, linked service areas, original URL redirects and accurate cr
 test('sitemap lists public pages, but never private demo tools',()=>{
   const xml = readFileSync('dist/sitemap-0.xml','utf8');
   assert.ok(!xml.includes('/dashboard/') && !xml.includes('/book/'));
-  assert.ok(xml.includes('/services/adult/') && xml.includes('/locations/mims/'));
+  assert.ok(xml.includes('/services/cpr-aed/') && xml.includes('/locations/mims/'));
+});
+test('legacy redirect stubs', () => {
+  for (const [file,target] of Object.entries({'services.html':'/services/','why-aha.html':'/why-aha/','glossary.html':'/glossary/','privacy.html':'/privacy/','terms.html':'/terms/'})) {
+    const stub = readFileSync('dist/'+file,'utf8');
+    assert.ok(stub.includes(`url=${target}`) && stub.includes('noindex'), file);
+  }
 });
