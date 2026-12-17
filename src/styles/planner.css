@@ -1,16 +1,24 @@
 .workspace{max-width:1040px;padding-top:40px}
 .workspace h1{font-size:clamp(2.7rem,5vw,4rem)}
 .workspace-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:start;margin-top:32px}
-.workspace h2{font-size:2rem}
-.workspace input,.workspace select{display:block;border:1px solid #708196;border-radius:5px;padding:12px;background:white;width:100%;min-width:0}
-.workspace label{display:block;font-weight:700;margin-bottom:6px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:18px}
-.hint{margin:8px 0 20px;font-size:.9rem}
+.workspace h2{font-size:2rem;margin-top:36px}
+.workspace h2:first-of-type{margin-top:8px}
+.workspace input,.workspace select,.workspace textarea{display:block;border:1px solid #708196;border-radius:5px;padding:12px;background:white;width:100%;min-width:0}
+.workspace textarea{min-height:96px;resize:vertical;font:inherit}
+.workspace label{display:block;font-weight:700;margin:20px 0 6px}
+.workspace label:first-of-type{margin-top:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.dates{margin-top:16px}.date-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hint{margin:8px 0 0;font-size:.9rem}
+#receipt-mini{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0}
+#receipt-mini:empty{display:none}
+.lead:empty{display:none}
 .workspace form .btn{margin-top:24px}
 .charge{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 0;margin:24px 0 16px;border-block:1px solid var(--line)}
 .charge strong{font-size:1.65rem}.error{color:var(--red);margin-top:16px;font-weight:700}
 #plans{display:grid;gap:24px;margin-top:24px}
-@media(max-width:760px){.workspace-grid{grid-template-columns:100%}.workspace{padding-top:30px}.receipt{padding:22px}.workspace form .btn{width:100%}}
+@media(max-width:760px){.workspace-grid{grid-template-columns:100%}.workspace{padding-top:30px}.receipt{padding:22px}.workspace form .btn{width:100%}.date-row{grid-template-columns:100%}}
+@media(max-width:490px){.pair{grid-template-columns:100%}}
 @media(max-width:490px){.pair{grid-template-columns:100%}.workspace input[type=date]{min-height:52px;appearance:none}}
 #plans .panel{padding:clamp(20px,3vw,32px)}
 .renew{border-top:1px solid var(--line);margin-top:24px}.renewal,.reschedule{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:20px}.workspace #plans form label{margin:0;width:min(100%,290px)}#plans input{margin-top:4px;font-weight:450}#plans .btn{margin:0;min-height:52px}.due{font-weight:700}.feedback:empty{margin:0}.feedback:not(:empty){margin:18px 0 0;color:var(--red)}

@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+const f=id=>p.locator('#'+id);
+await p.goto('http://127.0.0.1:4379/book/');
+await f('people').fill('0'); await f('review').click(); await f('people').fill('25');
+await f('trainers').selectOption('2'); await f('people').fill('20');
+await f('trainers').selectOption('1'); await f('people').fill('12');
+await f('city').selectOption('mims'); await f('date').fill('2000-01-01'); await f('review').click();
+await f('date').fill('2038-01-22');
+await f('org').fill('Example Company');await f('contact').fill('Dana Coordinator');await f('email').fill('dana@example.com');
+await f('review').click();
+console.log('ERR:',JSON.stringify(await f('error').innerText()));
+console.log('SUMMARY:',JSON.stringify(await f('summary').innerText()));
+await f('back').click(); await f('review').click();
+console.log('SUMMARY2:',JSON.stringify(await f('summary').innerText()));
+console.log('ERR2:',JSON.stringify(await f('error').innerText()));
+await b.close()})();

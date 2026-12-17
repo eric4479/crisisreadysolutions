@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+const field=id=>p.locator('#'+id);
+await p.goto('http://127.0.0.1:4379/book/');
+const lead=()=>{field('org').fill('Example Company');field('contact').fill('Dana Coordinator');field('email').fill('dana@example.com');};
+await field('people').fill('0'); await field('review').click(); await field('people').fill('25');
+await field('trainers').selectOption('2'); await field('people').fill('20');
+await field('trainers').selectOption('1'); await field('people').fill('12');
+await field('city').selectOption('mims'); await field('date').fill('2000-01-01'); await field('review').click();
+await field('date').fill('2038-01-22'); lead(); await field('review').click();
+console.log('ERR:',JSON.stringify(await field('error').innerText()));
+console.log('CONF hidden:',await field('confirmation').getAttribute('hidden'));
+console.log('SUMMARY:',JSON.stringify(await field('summary').innerText()));
+console.log('dates:',await field('date').inputValue(),'|',await field('date2').inputValue(),'|',await field('date3').inputValue());
+await b.close()})();

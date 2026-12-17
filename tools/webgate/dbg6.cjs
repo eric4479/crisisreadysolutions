@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+const f=id=>p.locator('#'+id);
+await p.goto('http://127.0.0.1:4379/book/');
+await f('people').fill('12'); await f('city').selectOption('mims'); await f('date').fill('2038-01-22');
+await f('org').fill('Example Company'); await f('contact').fill('Dana Coordinator'); await f('email').fill('dana@example.com');
+await f('review').click(); await f('finish').click();
+ p.on('pageerror',e=>console.log('PAGEERROR',e.message)); await p.waitForURL('**/dashboard/**');
+console.log('articles:', await p.locator('#plans article').count());
+console.log('text:', (await p.locator('main').innerText()).slice(0,900));
+await b.close()})();
