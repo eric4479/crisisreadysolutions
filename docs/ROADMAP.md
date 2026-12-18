@@ -17,6 +17,8 @@
 - No minimum enrollment: a session is never blocked on a threshold; capacity is 12 per trainer, 24 with two.
 - Dashboard cards render; renewal `.ics`, reminder set/clear and date changes verified by the organizer journey.
 - Plans persist server-side in SQLite per browser device id (`/api/plans`), with the dashboard updating through the same API.
+- Scheduled classes (`/schedule/`) read from the `sessions` table, enforce capacity, apply discount codes (`TEAM5`, `FILL10`), and record a payment preference (check/phone/invoice). No gateway is configured yet; `/admin/` manages classes and bookings.
+- Phase 2 adds the payment gateway (Stripe/PayPal keys), webhook-verified paid state, deposit rules, and real availability from a calendar.
 
 ## Phase 2 — Real scheduling, payments, accounts
 - Server endpoints per `SPEC.md §7` on Workers + D1 (schema in `SCHEMA.md §2`).
