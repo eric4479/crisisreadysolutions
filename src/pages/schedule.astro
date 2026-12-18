@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const SCHEDULER_URL = 'https://schedule.crisisreadysolutions.com';
+const faq = [
+  { q: 'How does scheduling work?', a: 'Pick your course, group size, and up to 4 preferred dates. We cluster interest into full-day classes (max 12, minimum 4 to run a public class) and confirm by a cutoff date (about 5 days out).' },
+  { q: 'What if my dates do not fill a class?', a: 'We keep gathering interest and will confirm by the cutoff, roll to the next date, or convert to a private/on-site session.' },
+  { q: 'What is the deposit?', a: 'A deposit secures your spot in a confirmed class; the balance is due after the class. Group discounts apply at 6+.' },
+  { q: 'Can I request a private or on-site class?', a: 'Yes — for smaller groups or a single organization, contact us and we will arrange a private session.' },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<BaseLayout
+  title="Schedule CPR / First Aid Training — Crisis Ready Solutions"
+  description="Pick your course, group size, and up to 4 preferred dates. Crisis Ready Solutions clusters demand into full-day CPR/AED/First Aid classes across Central Florida (max 12, min 4)."
+  active="schedule"
+  schema={schema}
+>
+  <style>
+    .btn-crs{background:#0a58ca;color:#fff;border-radius:10px;padding:.6rem 1.1rem;font-weight:600;border:0;}
+    .btn-crs:hover{background:#0a4a9e;color:#fff;}
+  </style>
+  <section class="py-5" style="background:linear-gradient(135deg,#0b2545,#13608f);color:#fff;">
+    <div class="container py-4">
+      <h1 class="display-6 fw-bold mb-2">Schedule Your Training</h1>
+      <p class="lead mb-0 opacity-75">Choose your course and preferred dates — we'll fill a full-day class around them. On-site CPR, AED &amp; First Aid across Central Florida.</p>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container" style="max-width:960px">
+      <div class="card border-0 shadow-sm p-4 p-md-5 mb-4 text-center">
+        <h2 class="h4 fw-bold mb-3">Pick your course and dates</h2>
+        <p class="muted mb-4">Select up to 4 preferred dates. We aggregate interest into cohorts — a class runs at 4 or more, targets 8–12, and never exceeds 12. We confirm by a cutoff (about 5 days before).</p>
+        <a href={SCHEDULER_URL} class="btn btn-crs btn-lg px-4" target="_blank" rel="noopener">Open the scheduling page →</a>
+        <p class="small muted mt-3 mb-0">Prefer private/on-site or need it sooner? Call or email us and we'll arrange it.</p>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100 p-4">
+            <div class="fs-3 mb-2">1</div>
+            <h3 class="h6 fw-bold">You pick dates</h3>
+            <p class="small muted mb-0">Choose a course, group size, and up to 4 preferred dates.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100 p-4">
+            <div class="fs-3 mb-2">2</div>
+            <h3 class="h6 fw-bold">We cluster into cohorts</h3>
+            <p class="small muted mb-0">Interest is grouped into full-day classes (4–6h), max 12, min 4 to run.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100 p-4">
+            <div class="fs-3 mb-2">3</div>
+            <h3 class="h6 fw-bold">You confirm by the cutoff</h3>
+            <p class="small muted mb-0">Once a class fills, we confirm and send a deposit link; balance after class.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="h4 fw-bold mt-5 mb-3">Frequently asked</h2>
+      <div class="accordion" id="faq">
+        {faq.map((f, i) => (
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button ${i === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target={`#faq-${i}`}>
+                {f.q}
+              </button>
+            </h2>
+            <div id={`faq-${i}`} class={`accordion-collapse collapse ${i === 0 ? 'show' : ''}`} data-bs-parent="#faq">
+              <div class="accordion-body">{f.a}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p class="small muted mt-4">Prices: Adult CPR/AED $45, First Aid/CPR w/ AED $55, BLS $60, All Ages $45, Pediatric First Aid $30, Pediatric CPR/AED $35 per person. Group discounts at 6+. Full terms and payment details are confirmed at booking.</p>
+    </div>
+  </section>
+</BaseLayout>
