@@ -25,7 +25,7 @@ const schema = {
     .sched-hero .container{position:relative;z-index:1;}
     .badge-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:.3rem .7rem;font-size:.85rem;}
     .card-sched{border:0;border-radius:18px;box-shadow:0 12px 40px rgba(11,37,69,.12);}
-    .form-control,.form-select{border-radius:10px;border:1px solid #c7d2de;padding:.6rem .75rem;}
+    .form-control,.form-select{border-radius:10px;border:1px solid #c7d2de;padding:.7rem .9rem;font-size:1rem;min-height:48px;}
     .form-control:focus,.form-select:focus{border-color:#0a58ca;box-shadow:0 0 0 .2rem rgba(10,88,202,.15);}
     .lab{font-weight:600;color:#0b2545;}
     .btn-crs{background:#0a58ca;color:#fff;border-radius:10px;padding:.7rem 1.2rem;font-weight:600;border:0;width:100%;}
@@ -38,7 +38,11 @@ const schema = {
     .pill-confirmed{background:#e1f4e8;color:#146c43;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
     .pill-proposing{background:#fff3cd;color:#8a6d00;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
     .pill-error{background:#f8d7da;color:#842029;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
-    .date-in{border:1px solid #c7d2de;border-radius:10px;padding:.55rem .65rem;width:100%;}
+    .date-in{border:1px solid #c7d2de;border-radius:10px;padding:.7rem .9rem;font-size:1rem;min-height:48px;width:100%;}
+    .time-block{border:1px solid #c7d2de;border-radius:10px;padding:.6rem .8rem;cursor:pointer;transition:border-color .15s,background .15s;}
+    .time-block:has(input:checked){border-color:#0a58ca;background:#eaf1fb;}
+    .time-block input{margin-right:.5rem;}
+    .time-block:has(input:focus-visible){outline:2px solid #0a58ca;outline-offset:2px;}
     .muted{color:#5a6b7b;}
     .step-num{width:34px;height:34px;border-radius:50%;background:#0a58ca;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 34px;}
     .divider-dot{width:6px;height:6px;border-radius:50%;background:#c7d2de;display:inline-block;margin:0 .4rem;}
@@ -62,7 +66,7 @@ const schema = {
     <div class="container" style="max-width:1100px">
       <div class="row g-4 g-lg-5 align-items-start">
 
-        <div class="col-lg-7">
+        <div class="col-lg-8">
           <div class="card card-sched p-4 p-md-4">
             <h2 class="h4 fw-bold mb-1">Request a class</h2>
             <p class="muted small mb-4">Tell us your course and dates. We'll check availability and respond by the cutoff.</p>
@@ -79,12 +83,12 @@ const schema = {
                     <option value="ped-cpr-aed">Pediatric CPR/AED — $35/person</option>
                   </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-6">
                   <label class="lab d-block mb-1" for="group_size">Group size</label>
                   <input type="number" class="form-control" id="group_size" min="1" max="12" value="6" required>
                   <div class="form-text">1–12 people</div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12">
                   <label class="lab d-block mb-1" for="email">Email *</label>
                   <input type="email" class="form-control" id="email" placeholder="you@org.com" required>
                 </div>
@@ -95,6 +99,17 @@ const schema = {
                 <div class="col-md-6">
                   <label class="lab d-block mb-1" for="phone">Phone <span class="muted fw-normal">(optional)</span></label>
                   <input type="tel" class="form-control" id="phone" placeholder="(321) 555-0123">
+                </div>
+                <div class="col-12">
+                  <fieldset class="p-0 m-0 border-0">
+                    <legend class="lab float-none w-100 mb-2">Time block(s) / available times</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                      <label class="time-block"><input type="checkbox" name="time_block" value="morning"> Morning <span class="muted small">(8:00–12:00)</span></label>
+                      <label class="time-block"><input type="checkbox" name="time_block" value="afternoon"> Afternoon <span class="muted small">(12:00–16:00)</span></label>
+                      <label class="time-block"><input type="checkbox" name="time_block" value="full-day" checked> Full day <span class="muted small">(8:00–16:00)</span></label>
+                    </div>
+                    <div class="form-text mt-1">Select the blocks you're available for (one or more). Full day covers 08:00–16:00.</div>
+                  </fieldset>
                 </div>
                 <div class="col-12">
                   <label class="lab d-block mb-1">Preferred date(s) <span class="muted fw-normal">(1–4, one is fine)</span></label>
@@ -112,7 +127,7 @@ const schema = {
           </div>
         </div>
 
-        <div class="col-lg-5">
+        <div class="col-lg-4">
           <div class="card card-sched p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">How it works</h3>
             <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>You pick dates</strong><div class="muted small">Choose a course, group size, and up to 4 preferred dates.</div></div></div>
@@ -194,6 +209,7 @@ const schema = {
       if (text != null) n.textContent = text;
       return n;
     }
+    const tbLabel = t => ({morning:'Morning', afternoon:'Afternoon', 'full-day':'Full day'}[t] || t);
     function showError(msg){
       resultEl.hidden = false;
       resultEl.className = 'result error mt-4 p-4';
@@ -218,7 +234,7 @@ const schema = {
       ul.className = 'mb-2';
       const items = [
         d.course_name + ' — ' + d.group_size + ' people',
-        'Class: ' + d.class_date + ', ' + d.start_time + '–' + d.end_time + ' (full day)',
+        'Class: ' + d.class_date + ', ' + d.start_time + '–' + d.end_time + (d.time_blocks && d.time_blocks.length ? ' · ' + d.time_blocks.map(tbLabel).join(' / ') : '') + ' (full day)',
         'Total: $' + Number(d.quoted_total).toFixed(2),
         'Interest so far: ' + d.projected_interest + ' · Cutoff to confirm: ' + d.cutoff_date,
       ];
@@ -252,6 +268,7 @@ const schema = {
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
       const phone = document.getElementById('phone').value.trim();
+      const timeBlocks = [...document.querySelectorAll('input[name="time_block"]:checked')].map(i => i.value);
       const missing = [];
       if (!name) missing.push('your name');
       if (!email) missing.push('an email');
@@ -261,6 +278,7 @@ const schema = {
         course: document.getElementById('course').value,
         group_size: parseInt(document.getElementById('group_size').value, 10),
         preferred_dates: dates,
+        time_blocks: timeBlocks.length ? timeBlocks : ['full-day'],
         name, email, phone,
       };
       submitBtn.disabled = true;
