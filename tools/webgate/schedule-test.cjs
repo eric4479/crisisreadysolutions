@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const base = process.env.DEMO || 'http://127.0.0.1:4379';
+  await fetch(base + '/api/admin/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: 'crs-preview-admin', course: 'cpr-aed', city: 'Mims', date: '2038-06-12', time: '09:00', trainer: 'George Roat' }) }).catch(() => {});
   await page.goto(base + '/schedule/');
   await page.waitForFunction(() => document.querySelectorAll('#sessions article').length > 0, null, { timeout: 5000 });
   await page.waitForFunction(() => [...document.querySelectorAll('#sessions article')].some((c) => !c.querySelector('button').disabled));

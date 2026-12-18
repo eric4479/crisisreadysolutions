@@ -35,6 +35,7 @@
 - Not indexed, not linked from the live site; it is a branch preview.
 - Saved plans and class bookings are written to the preview server's SQLite database (browser device id for drafts; booking id for classes), so they survive a reload. Nothing is charged: pay by check or call (740) 334-7077, and the booking records the chosen payment method.
 - `/admin/` is the staff view (token in the server environment) for adding classes and reviewing bookings.
+- The public calendar lives at `/schedule/`: month grid, day filtering, course/city filters, seat counts, discount codes, and a check/phone/invoice payment choice. Class dates are placeholders until you send the real schedule.
 - No analytics yet — traffic claims would be guesses.
 - There is no minimum to book. The planner shows how many more seats would fill a session to about 12 and offers a copyable invite link so an organizer can recruit colleagues.
 - Nothing on the site turns a single person away, and no class is held hostage to a threshold.

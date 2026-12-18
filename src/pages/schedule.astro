@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sites } from '../data/site';
+import '../styles/calendar.css';
 ---
-<BaseLayout title="Scheduled classes | Crisis Ready Solutions" description="Book on-site group CPR, AED and First Aid training in Central Florida. Scheduled classes, open seats and fill-the-class incentives.">
+<BaseLayout title="Schedule training | Crisis Ready Solutions" description="Browse the Crisis Ready Solutions class calendar for on-site group CPR, AED and First Aid training in Central Florida. Book seats, apply a discount code, and pay by check or phone.">
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Scheduled classes</p>
-      <h1>Book a seat in a scheduled class</h1>
-      <p class="lead">Choose a date, the number of people and a discount code if you have one. We assign the instructor and confirm the details directly. Classes are built for about 12 people so everyone gets hands-on time.</p>
-      <p class="hint">Don't see your date? <a href="/book/">Request on-site training</a> and we'll bring the class to your workplace.</p>
+      <p class="eyebrow">Class calendar</p>
+      <h1>Find a class that fits your team</h1>
+      <p class="lead">Pick a date on the calendar, see seats left, and book directly. Classes are built for about 12 people so everyone gets hands-on time. We assign the instructor; you choose the people and the date.</p>
+      <p class="hint">No class on the calendar? <a href="/book/">Request on-site training</a> and we'll bring it to your workplace.</p>
     </div>
   </section>
 
@@ -16,8 +16,21 @@ import { sites } from '../data/site';
     <div class="schedule-bar">
       <label for="city-filter">Show classes in</label>
       <select id="city-filter"><option value="all">All Central Florida</option></select>
-      <span id="summary" class="hint"></span>
+      <label for="course-filter">Course</label>
+      <select id="course-filter"><option value="all">All courses</option></select>
+      <span id="summary" class="hint" aria-live="polite"></span>
     </div>
+
+    <div class="card calendar-card">
+      <div class="calendar-head">
+        <button type="button" id="prev-month" aria-label="Previous month">&#8249;</button>
+        <h2 id="month-label"></h2>
+        <button type="button" id="next-month" aria-label="Next month">&#8250;</button>
+        <button type="button" id="all-days" class="btn outline">All dates</button>
+      </div>
+      <div id="calendar" class="calendar" role="grid" aria-label="Class calendar"></div>
+    </div>
+
     <div id="sessions" class="session-grid" aria-live="polite"></div>
   </section>
 
@@ -57,97 +70,169 @@ import { sites } from '../data/site';
       'bls': 'BLS'
     };
     const RATES = { 'first-aid-cpr-aed': 55, 'cpr-aed': 45, 'cpr-aed-all-ages': 45, 'pediatric-cpr-aed': 35, 'pediatric-first-aid': 30, 'bls': 60 };
-    const list = document.getElementById('sessions')!;
-    const template = document.getElementById('session-template') as HTMLTemplateElement;
-    const filter = document.getElementById('city-filter') as HTMLSelectElement;
-    const summary = document.getElementById('summary')!;
-    let sessions: any[] = [];
+    const SHORT = { 'first-aid-cpr-aed': 'FA+CPR+AED', 'cpr-aed': 'CPR/AED', 'cpr-aed-all-ages': 'CPR/AED all', 'pediatric-cpr-aed': 'Ped CPR/AED', 'pediatric-first-aid': 'Ped First Aid', 'bls': 'BLS' };
+    const money = (cents) => '$' + (cents / 100).toLocaleString('en-US');
 
-    const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US')}`;
+    const state = { sessions: [], view: new Date(), day: null, city: 'all', course: 'all' };
+    const list = document.getElementById('sessions');
+    const calendar = document.getElementById('calendar');
+    const monthLabel = document.getElementById('month-label');
+    const summary = document.getElementById('summary');
+    const template = document.getElementById('session-template');
+    const filter = document.getElementById('city-filter');
+    const courseFilter = document.getElementById('course-filter');
 
-    function when(date: string, time: string) {
-      const d = new Date(date + 'T00:00:00Z');
-      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' · ' + time + ' ET';
+    const key = 'crs.device';
+    function device() {
+      let d = localStorage.getItem(key);
+      if (!d) { d = crypto.randomUUID(); localStorage.setItem(key, d); }
+      return d;
     }
 
-    function render(message = '') {
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+    function when(date, time) {
+      const d = new Date(date + 'T00:00:00Z');
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' \u00b7 ' + time + ' ET';
+    }
+
+    function visible() {
+      return state.sessions.filter((s) =>
+        (state.city === 'all' || s.city === state.city) &&
+        (state.course === 'all' || s.course === state.course) &&
+        (!state.day || s.date === state.day)
+      );
+    }
+
+    function renderCalendar() {
+      const year = state.view.getFullYear();
+      const month = state.view.getMonth();
+      monthLabel.textContent = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const first = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const lead = (first.getDay() + 6) % 7;
+      const cells = Array(lead).fill(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      calendar.replaceChildren();
+      const head = document.createElement('div');
+      head.className = 'calendar-weekdays';
+      head.setAttribute('role', 'row');
+      names.forEach((n) => { const c = document.createElement('div'); c.setAttribute('role', 'columnheader'); c.textContent = n; head.append(c); });
+      calendar.append(head);
+
+      for (let i = 0; i < cells.length; i += 7) {
+        const row = document.createElement('div');
+        row.setAttribute('role', 'row');
+        for (let j = 0; j < 7; j++) {
+          const day = cells[i + j];
+          const cell = document.createElement('div');
+          cell.setAttribute('role', 'gridcell');
+          if (day === null) { cell.className = 'day empty'; row.append(cell); continue; }
+          const date = iso(new Date(year, month, day));
+          const daySessions = state.sessions.filter((s) => s.date === date);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day' + (state.day === date ? ' selected' : '') + (daySessions.length ? ' has-classes' : '');
+          btn.dataset.day = date;
+          btn.innerHTML = '<span class="day-num">' + day + '</span>' + daySessions.slice(0, 3).map((s) => {
+            const spots = Number(s.spots);
+            return '<span class="chip' + (spots <= 0 ? ' full' : spots <= 4 ? ' fast' : '') + '">' + s.time + ' ' + (SHORT[s.course] ?? s.course) + ' \u00b7 ' + spots + ' left</span>';
+          }).join('') + (daySessions.length > 3 ? '<span class="chip">+' + (daySessions.length - 3) + ' more</span>' : '');
+          btn.addEventListener('click', () => { state.day = state.day === date ? null : date; render(); });
+          cell.append(btn);
+          row.append(cell);
+        }
+        calendar.append(row);
+      }
+    }
+
+    function card(s) {
+      const node = template.content.cloneNode(true);
+      const article = node.querySelector('article');
+      const spots = Number(s.spots);
+      article.querySelector('[data-tag]').textContent = spots <= 0 ? 'Full' : spots <= 4 ? 'Filling fast' : 'Open';
+      article.querySelector('[data-spots]').textContent = spots + ' of ' + s.capacity + ' seats left';
+      article.querySelector('[data-course]').textContent = COURSES[s.course] ?? s.course;
+      article.querySelector('[data-when]').textContent = when(s.date, s.time) + ' \u00b7 ' + s.city;
+      article.querySelector('[data-rate]').textContent = 'List estimate ' + money(RATES[s.course] * 100) + ' per person \u00b7 instructor assigned by us';
+      const form = article.querySelector('form');
+      const people = form.elements.namedItem('people');
+      people.max = String(Math.max(1, spots));
+      if (spots <= 0) {
+        const btn = form.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = 'Class full';
+        form.querySelector('[data-result]').textContent = 'This class is full. Request on-site training or check back for a new date.';
+      }
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const result = form.querySelector('[data-result]');
+        result.textContent = 'Saving your request\u2026';
+        try {
+          const res = await fetch('/api/bookings', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              device: device(),
+              session_id: s.id,
+              org: form.elements.namedItem('org').value.trim(),
+              contact: form.elements.namedItem('contact').value.trim(),
+              email: form.elements.namedItem('email').value.trim(),
+              phone: form.elements.namedItem('phone').value.trim(),
+              people: Number(people.value),
+              code: form.elements.namedItem('code').value.trim().toUpperCase(),
+              payment: form.elements.namedItem('payment').value
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not save your request');
+          result.textContent = 'Saved. Estimate: ' + money(data.amount_cents) + (data.code ? ' (code ' + data.code + ' applied)' : '') + '. No online payment is taken yet: please pay by check or call (740) 334-7077 to arrange payment, and we will confirm the instructor and date.';
+          if (data.checkout_url) window.location.assign(data.checkout_url);
+        } catch (error) {
+          result.textContent = error.message || 'Could not save your request.';
+        }
+      });
+      return article;
+    }
+
+    function renderList() {
       list.replaceChildren();
-      const visible = filter.value === 'all' ? sessions : sessions.filter((s) => s.city === filter.value);
-      summary.textContent = visible.length ? `${visible.length} class${visible.length === 1 ? '' : 'es'} shown` : 'No scheduled classes yet — request on-site training.';
-      if (!visible.length) {
+      const items = visible();
+      summary.textContent = items.length ? items.length + ' class' + (items.length === 1 ? '' : 'es') + ' shown' : 'No classes match those filters.';
+      if (!items.length) {
         const p = document.createElement('p');
         p.className = 'hint';
-        p.textContent = message;
+        p.textContent = 'Try another date or filter, or request on-site training.';
         list.append(p);
         return;
       }
-      for (const s of visible) {
-        const node = template.content.cloneNode(true) as DocumentFragment;
-        const card = node.querySelector('article')!;
-        const spots = Number(s.spots);
-        const tag = card.querySelector('[data-tag]')!;
-        tag.textContent = spots <= 0 ? 'Full' : spots <= 4 ? 'Filling fast' : 'Open';
-        card.querySelector('[data-spots]')!.textContent = `${spots} of ${s.capacity} seats left`;
-        card.querySelector('[data-course]')!.textContent = COURSES[s.course] ?? s.course;
-        card.querySelector('[data-when]')!.textContent = when(s.date, s.time) + ` · ${s.city}`;
-        card.querySelector('[data-rate]')!.textContent = `List estimate ${money(RATES[s.course] * 100)} per person · instructor assigned by us`;
-        const form = card.querySelector('form')! as HTMLFormElement;
-        const people = form.elements.namedItem('people') as HTMLInputElement;
-        people.max = String(Math.max(1, spots));
-        if (spots <= 0) {
-          const btn = form.querySelector('button') as HTMLButtonElement;
-          btn.disabled = true;
-          btn.textContent = 'Class full';
-          form.querySelector('[data-result]')!.textContent = 'This class is full. Request on-site training or check back for a new date.';
-        }
-        form.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          const result = form.querySelector('[data-result]')!;
-          result.textContent = 'Saving your request…';
-          const body = {
-            device: (await ensureDevice()),
-            session_id: s.id,
-            org: (form.elements.namedItem('org') as HTMLInputElement).value.trim(),
-            contact: (form.elements.namedItem('contact') as HTMLInputElement).value.trim(),
-            email: (form.elements.namedItem('email') as HTMLInputElement).value.trim(),
-            phone: (form.elements.namedItem('phone') as HTMLInputElement).value.trim(),
-            people: Number(people.value),
-            code: (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase(),
-            payment: (form.elements.namedItem('payment') as HTMLSelectElement).value
-          };
-          try {
-            const res = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Could not save your request');
-            result.textContent = `Saved. Estimate: ${money(data.amount_cents)}` + (data.code ? ` (code ${data.code} applied)` : '') + '. ' + (data.checkout_url ? 'You will be redirected to secure checkout.' : 'No online payment is taken yet: please pay by check or call (740) 334-7077 to arrange payment, and we will confirm the instructor and date.');
-            if (data.checkout_url) window.location.assign(data.checkout_url);
-          } catch (error) {
-            result.textContent = (error as Error).message || 'Could not save your request.';
-          }
-        });
-        list.append(card);
-      }
+      for (const s of items) list.append(card(s));
     }
 
-    async function ensureDevice(): Promise<string> {
-      const key = 'crs.device';
-      let device = localStorage.getItem(key);
-      if (!device) { device = crypto.randomUUID(); localStorage.setItem(key, device); }
-      return device;
-    }
+    function render() { renderCalendar(); renderList(); }
 
     async function load() {
-      const city = filter.value === 'all' ? '' : filter.value;
-      const res = await fetch('/api/sessions' + (city ? `?city=${encodeURIComponent(city)}` : ''));
+      const res = await fetch('/api/sessions');
       const data = await res.json();
-      sessions = data.sessions ?? [];
-      if (filter.options.length === 1) {
-        [...new Set(sessions.map((s) => s.city))].sort().forEach((town) => filter.append(new Option(town, town)));
+      state.sessions = data.sessions ?? [];
+      if (state.sessions.length) {
+        const earliest = state.sessions.slice().sort((a, b) => a.date.localeCompare(b.date))[0].date;
+        state.view = new Date(earliest + 'T00:00:00Z');
       }
+      if (filter.options.length === 1) [...new Set(state.sessions.map((s) => s.city))].sort().forEach((t) => filter.append(new Option(t, t)));
+      if (courseFilter.options.length === 1) [...new Set(state.sessions.map((s) => s.course))].sort().forEach((c) => courseFilter.append(new Option(COURSES[c] ?? c, c)));
       render();
     }
 
-    filter.addEventListener('change', load);
+    document.getElementById('prev-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() - 1, 1); state.day = null; render(); });
+    document.getElementById('next-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 1); state.day = null; render(); });
+    document.getElementById('all-days').addEventListener('click', () => { state.day = null; render(); });
+    filter.addEventListener('change', () => { state.city = filter.value; render(); });
+    courseFilter.addEventListener('change', () => { state.course = courseFilter.value; render(); });
     load();
   </script>
 </BaseLayout>
+

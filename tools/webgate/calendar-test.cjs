@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('http://127.0.0.1:4379/schedule/');
+  await page.waitForSelector('.calendar .day', { timeout: 5000 });
+  const days = await page.locator('.calendar .day:not(.empty)').count();
+  assert.ok(days >= 28, 'calendar should show a full month, got ' + days);
+  const withClasses = page.locator('.calendar .day.has-classes');
+  assert.equal(await withClasses.count() > 0, true, 'expected at least one day with classes');
+  await withClasses.first().click();
+  await page.waitForFunction(() => document.querySelector('.day.selected'));
+  assert.equal(await page.locator('#sessions article').count() > 0, true, 'day selection should show classes');
+  assert.ok((await page.locator('.day.selected').textContent()).includes('left'), 'selected day should show session chips');
+  await page.click('#all-days');
+  assert.equal(await page.locator('#sessions article').count() > 0, true, 'all dates should show classes');
+  assert.deepEqual(errors, []);
+  console.log('PASS: calendar month grid, day selection filters list, all-dates reset, no console errors');
+  await browser.close();
+})().catch((e) => { console.error(e); process.exitCode = 1; });
