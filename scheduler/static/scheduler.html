@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule CPR / First Aid Training — Crisis Ready Solutions</title>
+<meta name="description" content="Pick your course, group size, and a date (or a few). Crisis Ready Solutions clusters demand into full-day classes in Central Florida. Easy scheduling — no deposits.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{--navy:#0b2545;--blue:#13608f;--accent:#0a58ca;--light:#f4f7fb;}
+  body{background:var(--light);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#10202f;}
+  .hero{background:linear-gradient(135deg,#0b2545,#13608f);color:#fff;}
+  .card{border:0;border-radius:14px;box-shadow:0 6px 24px rgba(11,37,69,.08);}
+  .btn-crs{background:var(--accent);color:#fff;border-radius:10px;padding:.6rem 1.1rem;font-weight:600;border:0;}
+  .btn-crs:hover{background:#0a4a9e;color:#fff;}
+  .lab{font-weight:600;color:#0b2545;}
+  .date-in{border:1px solid #c7d2de;border-radius:8px;padding:.45rem .6rem;}
+  .result{border-left:5px solid var(--accent);background:#fff;}
+  .muted{color:#5a6b7b;}
+  .pill{background:#e7f0fb;color:#0b2545;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;font-weight:600;display:inline-block;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+<header class="hero py-4">
+  <div class="container">
+    <h1 class="h3 mb-1">Schedule CPR / First Aid Training</h1>
+    <p class="mb-0 opacity-75">On-site CPR, AED &amp; First Aid across Central Florida. Pick your course, group size, and a date — we fill a full-day class around it.</p>
+  </div>
+</header>
+
+<main class="container py-4" style="max-width:760px">
+  <div class="card p-4 mb-4">
+    <form id="schedForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="lab d-block mb-1" for="course">Course</label>
+          <select class="form-select date-in" id="course" required>
+            <option value="cpr-aed">Adult CPR/AED — $45/person</option>
+            <option value="fa-cpr-aed">First Aid/CPR w/ AED — $55/person</option>
+            <option value="bls">Basic Life Support (BLS) — $60/person</option>
+            <option value="all-ages">CPR/AED All Ages — $45/person</option>
+            <option value="ped-fa">Pediatric First Aid — $30/person</option>
+            <option value="ped-cpr-aed">Pediatric CPR/AED — $35/person</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="lab d-block mb-1" for="group_size">Group size (1–12)</label>
+          <input type="number" class="form-control date-in" id="group_size" min="1" max="12" value="6" required>
+        </div>
+        <div class="col-md-3">
+          <label class="lab d-block mb-1" for="email">Email *</label>
+          <input type="email" class="form-control date-in" id="email" required>
+        </div>
+        <div class="col-12">
+          <span class="lab d-block mb-1">Preferred date(s) <span class="muted fw-normal">(1–4)</span></span>
+          <div id="dateInputs" class="row g-2"></div>
+          <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addDate">+ Add another date</button>
+          <div class="form-text">One date is fine — we'll fill a class around it. Minimum 4 to run a public class; we confirm by a cutoff (about 5 days out).</div>
+        </div>
+        <div class="col-md-6">
+          <label class="lab d-block mb-1" for="name">Your name *</label>
+          <input type="text" class="form-control date-in" id="name" placeholder="First or full name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="lab d-block mb-1" for="phone">Phone (optional)</label>
+          <input type="tel" class="form-control date-in" id="phone">
+        </div>
+        <div class="col-12">
+          <button class="btn btn-crs" type="submit">Check availability &amp; request</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="result" class="card p-4 result" hidden>
+    <h2 class="h5 mb-2">Your scheduling request</h2>
+    <div id="resultBody"></div>
+  </div>
+
+  <p class="muted small mt-4">Need it sooner or a private/on-site class? Call or email Crisis Ready Solutions. Full terms and payment are confirmed at booking. No deposits.</p>
+</main>
+
+<script>
+const COURSE_PRICE = {"cpr-aed":45,"fa-cpr-aed":55,"bls":60,"all-ages":45,"ped-fa":30,"ped-cpr-aed":35};
+const dateInputs = document.getElementById('dateInputs');
+const addBtn = document.getElementById('addDate');
+function addDate(){
+  if (dateInputs.querySelectorAll('.date-pick').length >= 4) { addBtn.disabled = true; return; }
+  const d = document.createElement('div'); d.className='col-md-6';
+  d.innerHTML = '<input type="date" class="form-control date-in date-pick" required>';
+  dateInputs.appendChild(d);
+  d.querySelector('input').min = todayISO();
+}
+for (let i=0;i<2;i++) addDate();
+function todayISO(){ return new Date(new Date().toLocaleDateString('en-US')).toISOString().slice(0,10); }
+document.querySelectorAll('.date-pick').forEach(i=> i.min = todayISO());
+addBtn.addEventListener('click', addDate);
+
+document.getElementById('schedForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const dates = [...document.querySelectorAll('.date-pick')].map(i=>i.value).filter(Boolean);
+  if (dates.length < 1) { alert('Please choose at least 1 preferred date.'); return; }
+  const payload = {
+    course: document.getElementById('course').value,
+    group_size: parseInt(document.getElementById('group_size').value,10),
+    preferred_dates: dates,
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+  };
+  const out = document.getElementById('result');
+  const body = document.getElementById('resultBody');
+  body.innerHTML = '<p class="muted">Checking availability…</p>';
+  out.hidden = false;
+  try {
+    const r = await fetch('/api/schedule/request', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    if (!r.ok) { body.innerHTML = '<div class="alert alert-danger">'+(data.detail||'Error')+'</div>'; return; }
+    const statusBadge = data.status === 'confirmed'
+      ? '<span class="pill text-bg-success">Confirmed</span>'
+      : '<span class="pill text-bg-warning">Filling — awaiting confirmation</span>';
+    let pay = '';
+    if (data.payment_url) {
+      pay = `<a class="btn btn-crs mt-2" href="${data.payment_url}" target="_blank" rel="noopener">Pay ${'$'}${data.quoted_total.toFixed(2)}</a>`;
+    } else {
+      pay = `<p class="mt-2 mb-0">We'll email a simple payment link for the full <strong>$${data.quoted_total.toFixed(2)}</strong>.</p>`;
+    }
+    body.innerHTML = `
+      <p class="mb-2">${statusBadge} <span class="muted">Request #${data.booking_id}</span></p>
+      <ul class="mb-2">
+        <li><strong>${data.course_name}</strong> — ${data.group_size} people</li>
+        <li>Class: <strong>${data.class_date}</strong>, ${data.start_time}–${data.end_time} (full day)</li>
+        <li>Total: <strong>$${data.quoted_total.toFixed(2)}</strong></li>
+        <li>Target fill: ${data.projected_interest} interested · Cutoff to confirm: ${data.cutoff_date}</li>
+        ${data.second_trainer ? '<li class="text-warning">Needs a second trainer for this window.</li>' : ''}
+      </ul>
+      <p class="mb-2">${data.next_action}</p>
+      ${pay}
+      <p class="small muted mt-2 mb-0">Confirmation, invoice, and calendar details are on their way via email${data.n8n_sent ? ' (automation triggered)' : ''}. Reference #${data.booking_id}.</p>
+    `;
+  } catch(err) {
+    body.innerHTML = '<div class="alert alert-danger">Could not reach the scheduler. Please call or email us.</div>';
+  }
+});
+</script>
+</body>
+</html>

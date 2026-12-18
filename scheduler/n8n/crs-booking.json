@@ -1,0 +1,132 @@
+{
+  "name": "Crisis Ready Solutions — Booking & Cohort Orchestration",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crs-booking",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "crs-webhook",
+      "name": "Booking Event Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: i.json.body }));"
+      },
+      "id": "crs-parse",
+      "name": "Parse Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"},
+          "conditions": [
+            {
+              "id": "crs-event",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "booking_confirmed",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "crs-branch-confirmed",
+      "name": "Confirmed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {},
+      "id": "crs-email-confirm",
+      "name": "Confirmation Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [680, -80],
+      "parameters": {
+        "to": "={{ $json.customer.email }}",
+        "subject": "Crisis Ready Solutions — {{ $json.course_name }} on {{ $json.class_date }} confirmed",
+        "message": "={{ `Hi {{ $json.customer.name }}, your {{ $json.course_name }} class on {{ $json.class_date }} ({{ $json.start_time }}–{{ $json.end_time }}) is confirmed. Total: ${{ $json.quoted_total }}.${{ $json.payment_url ? ' Pay here: ' + $json.payment_url : '' }} We'll email an invoice/payment link if not above. Ref #{{ $json.booking_id }}.` }}",
+        "options": {}
+      }
+    },
+    {
+      "parameters": {},
+      "id": "crs-invoice",
+      "name": "Build Invoice (estimate pattern)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, -80],
+      "parameters": {
+        "jsCode": "const e=$json; return [{json:{...e, invoice:{course:e.course_name, date:e.class_date, people:e.group_size, total:e.quoted_total, cutoff:e.cutoff_date, second_trainer:e.second_trainer}}}];"
+      }
+    },
+    {
+      "parameters": {},
+      "id": "crs-email-fill",
+      "name": "Filling Notice Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [680, 120],
+      "parameters": {
+        "to": "={{ $json.customer.email }}",
+        "subject": "Crisis Ready Solutions — we're filling your date",
+        "message": "={{ `Hi {{ $json.customer.name }}, we're gathering interest for {{ $json.course_name }} around {{ $json.class_date }}. We'll confirm by {{ $json.cutoff_date }}. Ref #{{ $json.booking_id }}.` }}",
+        "options": {}
+      }
+    },
+    {
+      "parameters": {},
+      "id": "crs-queue",
+      "name": "Queue for Ops / Cohort Aggregation",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 120],
+      "parameters": {}
+    },
+    {
+      "parameters": {},
+      "id": "crs-second-trainer",
+      "name": "Second-Trainer Flag",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1120, 220],
+      "parameters": {}
+    },
+    {
+      "parameters": {},
+      "id": "crs-log",
+      "name": "Log Booking",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1340, -80],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Booking Event Webhook": { "main": [[{ "node": "Parse Event", "type": "main", "index": 0 }]] },
+    "Parse Event": { "main": [[{ "node": "Confirmed?", "type": "main", "index": 0 }]] },
+    "Confirmed?": {
+      "main": [
+        [{ "node": "Confirmation Email", "type": "main", "index": 0 }],
+        [{ "node": "Filling Notice Email", "type": "main", "index": 0 }]
+      ]
+    },
+    "Confirmation Email": { "main": [[{ "node": "Build Invoice (estimate pattern)", "type": "main", "index": 0 }]] },
+    "Build Invoice (estimate pattern)": { "main": [[{ "node": "Log Booking", "type": "main", "index": 0 }]] },
+    "Filling Notice Email": { "main": [[{ "node": "Queue for Ops / Cohort Aggregation", "type": "main", "index": 0 }]] },
+    "Queue for Ops / Cohort Aggregation": { "main": [[{ "node": "Second-Trainer Flag", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "crisis-ready-solutions" }]
+}
