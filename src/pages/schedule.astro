@@ -46,6 +46,7 @@ const schema = {
     .muted{color:#5a6b7b;}
     .step-num{width:34px;height:34px;border-radius:50%;background:#0a58ca;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 34px;}
     .divider-dot{width:6px;height:6px;border-radius:50%;background:#c7d2de;display:inline-block;margin:0 .4rem;}
+    .mode-btn.active{background:#0a58ca;color:#fff;border-color:#0a58ca;}
     @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
   </style>
 
@@ -112,13 +113,41 @@ const schema = {
                   </fieldset>
                 </div>
                 <div class="col-12">
-                  <label class="lab d-block mb-1">Preferred date(s) <span class="muted fw-normal">(1–4, one is fine)</span></label>
-                  <div id="dateInputs" class="row g-2"></div>
-                  <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addDate">+ Add another date</button>
-                  <div class="form-text">We'll fill a class around your date. Minimum 4 to run a public class; we confirm by a cutoff (~5 days out).</div>
+                  <label class="lab d-block mb-2">When are you available?</label>
+                  <div class="btn-group mb-2" role="group" aria-label="Date preference type">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-dmode="range">Date range</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary active" data-dmode="specific">Specific days</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-dmode="dow">Days of week</button>
+                  </div>
+                  <div id="dmode-range" class="d-none">
+                    <div class="row g-2">
+                      <div class="col-6"><label class="small muted">From</label><input type="date" id="rangeStart" class="form-control date-in"></div>
+                      <div class="col-6"><label class="small muted">To</label><input type="date" id="rangeEnd" class="form-control date-in"></div>
+                    </div>
+                  </div>
+                  <div id="dmode-specific">
+                    <div id="dateInputs" class="row g-2"></div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addDate">+ Add another day</button>
+                  </div>
+                  <div id="dmode-dow" class="d-none">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                      <label class="time-block"><input type="checkbox" name="dow" value="0"> Mon</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="1"> Tue</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="2"> Wed</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="3"> Thu</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="4"> Fri</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="5"> Sat</label>
+                      <label class="time-block"><input type="checkbox" name="dow" value="6"> Sun</label>
+                    </div>
+                    <div class="row g-2">
+                      <div class="col-6"><label class="small muted">Within From</label><input type="date" id="dowStart" class="form-control date-in"></div>
+                      <div class="col-6"><label class="small muted">To</label><input type="date" id="dowEnd" class="form-control date-in"></div>
+                    </div>
+                  </div>
+                  <div class="form-text">We'll find the best day across your options. Minimum 4 to run a public class; we confirm by a cutoff (~5 days out).</div>
                 </div>
                 <div class="col-12">
-                  <button class="btn-crs" type="submit" id="submitBtn">Check availability &amp; request</button>
+                  <button class="btn-crs" type="submit" id="submitBtn">Find best day &amp; request</button>
                   <div class="form-text text-center mt-2">Prefer private/on-site or need it sooner? Call or email us — we'll arrange it.</div>
                 </div>
               </div>
@@ -130,7 +159,7 @@ const schema = {
         <div class="col-lg-4">
           <div class="card card-sched p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">How it works</h3>
-            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>You pick dates</strong><div class="muted small">Choose a course, group size, and up to 4 preferred dates.</div></div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>You pick availability</strong><div class="muted small">Course, group size, and when you're free — a date range, specific days, or days of the week.</div></div></div>
             <div class="d-flex gap-3 mb-3"><span class="step-num">2</span><div><strong>We cluster into a class</strong><div class="muted small">Interest is grouped into a full-day class (8–4, max 12, min 4 to run).</div></div></div>
             <div class="d-flex gap-3"><span class="step-num">3</span><div><strong>You confirm by the cutoff</strong><div class="muted small">Once it fills, we confirm and send a simple payment link for the full amount — no deposit.</div></div></div>
           </div>
@@ -187,7 +216,7 @@ const schema = {
     }
     function addDate(){
       const list = dateInputs.querySelectorAll('.date-pick');
-      if (list.length >= 4) { addBtn.disabled = true; return; }
+      if (list.length >= 8) { addBtn.disabled = true; return; }
       const wrap = document.createElement('div');
       wrap.className = 'col-md-6 col-sm-12';
       const inp = document.createElement('input');
@@ -202,6 +231,17 @@ const schema = {
     }
     seedDates();
     addBtn.addEventListener('click', addDate);
+
+    let dmode = 'specific';
+    function currentDmode(){ return dmode; }
+    document.querySelectorAll('[data-dmode]').forEach(b => b.addEventListener('click', () => {
+      dmode = b.getAttribute('data-dmode');
+      document.querySelectorAll('[data-dmode]').forEach(x => x.classList.toggle('active', x === b));
+      ['range','specific','dow'].forEach(m => {
+        const p = document.getElementById('dmode-' + m);
+        if (p) p.classList.toggle('d-none', m !== dmode);
+      });
+    }));
 
     function el(tag, cls, text){
       const n = document.createElement(tag);
@@ -245,6 +285,20 @@ const schema = {
       }
       resultEl.appendChild(ul);
 
+      if (d.date_options && d.date_options.length) {
+        const wrap = document.createElement('div'); wrap.className = 'mt-2';
+        wrap.appendChild(el('div', 'fw-semibold small mb-1', 'Best day from ' + d.date_options.length + ' option' + (d.date_options.length === 1 ? '' : 's') + ':'));
+        const ul2 = document.createElement('ul'); ul2.className = 'small mb-0';
+        d.date_options.slice(0, 8).forEach(o => {
+          const li = document.createElement('li');
+          li.textContent = (o.date === d.class_date ? '★ ' : '') + o.date + ' — ' + o.projected_interest + ' interested' + (o.can_run ? ' (can run)' : '');
+          if (o.date === d.class_date) li.className = 'fw-semibold';
+          ul2.appendChild(li);
+        });
+        wrap.appendChild(ul2);
+        resultEl.appendChild(wrap);
+      }
+
       resultEl.appendChild(el('p', 'mb-2', String(d.next_action)));
 
       if (d.payment_url && String(d.payment_url).startsWith('https://')) {
@@ -264,25 +318,38 @@ const schema = {
 
     document.getElementById('schedForm').addEventListener('submit', async (e)=>{
       e.preventDefault();
-      const dates = [...dateInputs.querySelectorAll('.date-pick')].map(i => i.value).filter(Boolean);
+      const dmode = currentDmode();
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
       const phone = document.getElementById('phone').value.trim();
       const timeBlocks = [...document.querySelectorAll('input[name="time_block"]:checked')].map(i => i.value);
+      let dateField = {};
+      if (dmode === 'range') {
+        const s = document.getElementById('rangeStart').value, e = document.getElementById('rangeEnd').value;
+        if (!s || !e) { showError('Please pick a date range (from and to).'); return; }
+        dateField = { date_mode: 'range', date_start: s, date_end: e };
+      } else if (dmode === 'dow') {
+        const dow = [...document.querySelectorAll('input[name="dow"]:checked')].map(i => parseInt(i.value, 10));
+        if (!dow.length) { showError('Please select at least one day of the week.'); return; }
+        const s = document.getElementById('dowStart').value, e = document.getElementById('dowEnd').value;
+        dateField = { date_mode: 'dow', days_of_week: dow, date_start: s || undefined, date_end: e || undefined };
+      } else {
+        const dates = [...dateInputs.querySelectorAll('.date-pick')].map(i => i.value).filter(Boolean);
+        if (dates.length < 1) { showError('Please add at least one preferred day.'); return; }
+        dateField = { date_mode: 'specific', preferred_dates: dates };
+      }
       const missing = [];
       if (!name) missing.push('your name');
       if (!email) missing.push('an email');
-      if (dates.length < 1) missing.push('a preferred date');
       if (missing.length) { showError('Please provide ' + missing.join(', ') + '.'); return; }
-      const payload = {
+      const payload = Object.assign({
         course: document.getElementById('course').value,
         group_size: parseInt(document.getElementById('group_size').value, 10),
-        preferred_dates: dates,
         time_blocks: timeBlocks.length ? timeBlocks : ['full-day'],
         name, email, phone,
-      };
+      }, dateField);
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Checking…';
+      submitBtn.textContent = 'Finding best day…';
       resultEl.hidden = false;
       resultEl.className = 'result mt-4 p-4';
       resultEl.replaceChildren();
@@ -298,7 +365,7 @@ const schema = {
         showError('Could not reach the scheduler. Please call or email us.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Check availability & request';
+        submitBtn.textContent = 'Find best day & request';
       }
     });
   </script>
