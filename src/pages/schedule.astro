@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const SCHEDULER_URL = 'https://schedule.crisisreadysolutions.com';
+
 const faq = [
-  { q: 'How does scheduling work?', a: 'Pick your course, group size, and up to 4 preferred dates. We cluster interest into full-day classes (max 12, minimum 4 to run a public class) and confirm by a cutoff date (about 5 days out).' },
+  { q: 'How does scheduling work?', a: 'Pick your course, group size, and up to 4 preferred dates. We cluster interest into full-day classes (max 12, min 4 to run a public class) and confirm by a cutoff (about 5 days out).' },
   { q: 'What if my dates do not fill a class?', a: 'We keep gathering interest and will confirm by the cutoff, roll to the next date, or convert to a private/on-site session.' },
-  { q: 'What is the payment?', a: 'Once a class is confirmed, we send a simple payment link for the full amount (or an invoice). No deposits. Group discounts apply at 6+.' },
+  { q: 'How does payment work?', a: 'Once a class is confirmed, we send a simple payment link for the full amount (or an invoice). No deposits. Group discounts apply at 6+.' },
   { q: 'Can I request a private or on-site class?', a: 'Yes — for smaller groups or a single organization, contact us and we will arrange a private session.' },
 ];
 const schema = {
@@ -15,71 +15,272 @@ const schema = {
 ---
 <BaseLayout
   title="Schedule CPR / First Aid Training — Crisis Ready Solutions"
-  description="Pick your course, group size, and up to 4 preferred dates. Crisis Ready Solutions clusters demand into full-day CPR/AED/First Aid classes across Central Florida (max 12, min 4)."
+  description="Pick your course, group size, and up to 4 preferred dates. Crisis Ready Solutions clusters demand into full-day classes across Central Florida (max 12, min 4). No deposits."
   active="schedule"
   schema={schema}
 >
   <style>
-    .btn-crs{background:#0a58ca;color:#fff;border-radius:10px;padding:.6rem 1.1rem;font-weight:600;border:0;}
+    .sched-hero{background:linear-gradient(135deg,#0b2545 0%,#13608f 60%,#1b6fa8 100%);color:#fff;position:relative;overflow:hidden;}
+    .sched-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 82% 18%,rgba(255,255,255,.14),transparent 45%);}
+    .sched-hero .container{position:relative;z-index:1;}
+    .badge-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:.3rem .7rem;font-size:.85rem;}
+    .card-sched{border:0;border-radius:18px;box-shadow:0 12px 40px rgba(11,37,69,.12);}
+    .form-control,.form-select{border-radius:10px;border:1px solid #c7d2de;padding:.6rem .75rem;}
+    .form-control:focus,.form-select:focus{border-color:#0a58ca;box-shadow:0 0 0 .2rem rgba(10,88,202,.15);}
+    .lab{font-weight:600;color:#0b2545;}
+    .btn-crs{background:#0a58ca;color:#fff;border-radius:10px;padding:.7rem 1.2rem;font-weight:600;border:0;width:100%;}
     .btn-crs:hover{background:#0a4a9e;color:#fff;}
+    .btn-crs:disabled{opacity:.7;}
+    .result{border-radius:14px;border:1px solid #d7e0ea;background:#fff;}
+    .result.confirmed{border-left:6px solid #198754;}
+    .result.proposing{border-left:6px solid #d98300;}
+    .result.error{border-left:6px solid #b02a37;background:#fff5f6;}
+    .pill-confirmed{background:#e1f4e8;color:#146c43;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
+    .pill-proposing{background:#fff3cd;color:#8a6d00;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
+    .pill-error{background:#f8d7da;color:#842029;border-radius:999px;padding:.3rem .7rem;font-weight:600;display:inline-block;}
+    .date-in{border:1px solid #c7d2de;border-radius:10px;padding:.55rem .65rem;width:100%;}
+    .muted{color:#5a6b7b;}
+    .step-num{width:34px;height:34px;border-radius:50%;background:#0a58ca;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 34px;}
+    .divider-dot{width:6px;height:6px;border-radius:50%;background:#c7d2de;display:inline-block;margin:0 .4rem;}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
   </style>
-  <section class="py-5" style="background:linear-gradient(135deg,#0b2545,#13608f);color:#fff;">
-    <div class="container py-4">
+
+  <section class="sched-hero py-5 py-md-6">
+    <div class="container py-4 py-md-5">
       <h1 class="display-6 fw-bold mb-2">Schedule Your Training</h1>
-      <p class="lead mb-0 opacity-75">Choose your course and preferred dates — we'll fill a full-day class around them. On-site CPR, AED &amp; First Aid across Central Florida.</p>
+      <p class="lead mb-3 opacity-75">Pick your course, group size, and up to 4 preferred dates. We fill a full-day class around them — on-site CPR, AED &amp; First Aid across Central Florida.</p>
+      <div class="d-flex flex-wrap gap-2 small">
+        <span class="badge-pill">Central Florida</span>
+        <span class="badge-pill">Max 12 per class</span>
+        <span class="badge-pill">No deposits</span>
+        <span class="badge-pill">Confirm by cutoff</span>
+      </div>
     </div>
   </section>
 
   <section class="py-5">
-    <div class="container" style="max-width:960px">
-      <div class="card border-0 shadow-sm p-4 p-md-5 mb-4 text-center">
-        <h2 class="h4 fw-bold mb-3">Pick your course and dates</h2>
-        <p class="muted mb-4">Select up to 4 preferred dates. We aggregate interest into cohorts — a class runs at 4 or more, targets 8–12, and never exceeds 12. We confirm by a cutoff (about 5 days before).</p>
-        <a href={SCHEDULER_URL} class="btn btn-crs btn-lg px-4" target="_blank" rel="noopener">Open the scheduling page →</a>
-        <p class="small muted mt-3 mb-0">Prefer private/on-site or need it sooner? Call or email us and we'll arrange it.</p>
-      </div>
+    <div class="container" style="max-width:1100px">
+      <div class="row g-4 g-lg-5 align-items-start">
 
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm h-100 p-4">
-            <div class="fs-3 mb-2">1</div>
-            <h3 class="h6 fw-bold">You pick dates</h3>
-            <p class="small muted mb-0">Choose a course, group size, and up to 4 preferred dates.</p>
+        <div class="col-lg-7">
+          <div class="card card-sched p-4 p-md-4">
+            <h2 class="h4 fw-bold mb-1">Request a class</h2>
+            <p class="muted small mb-4">Tell us your course and dates. We'll check availability and respond by the cutoff.</p>
+            <form id="schedForm" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="lab d-block mb-1" for="course">Course</label>
+                  <select class="form-select" id="course" required>
+                    <option value="cpr-aed">Adult CPR/AED — $45/person</option>
+                    <option value="fa-cpr-aed">First Aid/CPR w/ AED — $55/person</option>
+                    <option value="bls">Basic Life Support (BLS) — $60/person</option>
+                    <option value="all-ages">CPR/AED All Ages — $45/person</option>
+                    <option value="ped-fa">Pediatric First Aid — $30/person</option>
+                    <option value="ped-cpr-aed">Pediatric CPR/AED — $35/person</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="lab d-block mb-1" for="group_size">Group size (1–12)</label>
+                  <input type="number" class="form-control" id="group_size" min="1" max="12" value="6" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="lab d-block mb-1" for="email">Email *</label>
+                  <input type="email" class="form-control" id="email" placeholder="you@org.com" required>
+                </div>
+                <div class="col-12">
+                  <label class="lab d-block mb-1" for="name">Your name *</label>
+                  <input type="text" class="form-control" id="name" placeholder="First or full name" required>
+                </div>
+                <div class="col-12">
+                  <label class="lab d-block mb-1" for="phone">Phone <span class="muted fw-normal">(optional)</span></label>
+                  <input type="tel" class="form-control" id="phone" placeholder="(321) 555-0123">
+                </div>
+                <div class="col-12">
+                  <label class="lab d-block mb-1">Preferred date(s) <span class="muted fw-normal">(1–4, one is fine)</span></label>
+                  <div id="dateInputs" class="row g-2"></div>
+                  <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addDate">+ Add another date</button>
+                  <div class="form-text">We'll fill a class around your date. Minimum 4 to run a public class; we confirm by a cutoff (~5 days out).</div>
+                </div>
+                <div class="col-12">
+                  <button class="btn-crs" type="submit" id="submitBtn">Check availability &amp; request</button>
+                  <div class="form-text text-center mt-2">Prefer private/on-site or need it sooner? Call or email us — we'll arrange it.</div>
+                </div>
+              </div>
+            </form>
+            <div id="result" class="result mt-4 p-4" hidden></div>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm h-100 p-4">
-            <div class="fs-3 mb-2">2</div>
-            <h3 class="h6 fw-bold">We cluster into cohorts</h3>
-            <p class="small muted mb-0">Interest is grouped into full-day classes (4–6h), max 12, min 4 to run.</p>
+
+        <div class="col-lg-5">
+          <div class="card card-sched p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">How it works</h3>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>You pick dates</strong><div class="muted small">Choose a course, group size, and up to 4 preferred dates.</div></div></div>
+            <div class="d-flex gap-3 mb-3"><span class="step-num">2</span><div><strong>We cluster into a class</strong><div class="muted small">Interest is grouped into a full-day class (8–4, max 12, min 4 to run).</div></div></div>
+            <div class="d-flex gap-3"><span class="step-num">3</span><div><strong>You confirm by the cutoff</strong><div class="muted small">Once it fills, we confirm and send a simple payment link for the full amount — no deposit.</div></div></div>
           </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm h-100 p-4">
-            <div class="fs-3 mb-2">3</div>
-            <h3 class="h6 fw-bold">You confirm by the cutoff</h3>
-            <p class="small muted mb-0">Once a class fills, we confirm and send a simple payment link for the full amount; no deposits.</p>
+          <div class="card card-sched p-4 mb-4">
+            <h3 class="h6 fw-bold mb-2">What to expect</h3>
+            <ul class="small muted mb-0">
+              <li>Full-day class, 8:00–16:00 (4–6h content).</li>
+              <li>Max 12 per class; a second trainer is added for larger windows.</li>
+              <li>Confirmation, invoice/payment link, and calendar details emailed.</li>
+              <li>Prices $30–$60/person by course; group discounts at 6+.</li>
+            </ul>
+          </div>
+          <div class="card card-sched p-4 bg-dark text-white border-0">
+            <h3 class="h6 fw-bold mb-2">Need it sooner or private?</h3>
+            <p class="small mb-2">For a private/on-site session or a date outside the public schedule, reach us directly.</p>
+            <p class="small mb-0"><a href="tel:+13210000000" class="text-white text-decoration-none">Call the office</a><span class="divider-dot"></span><a href="mailto:hello@crisisreadysolutions.com" class="text-white text-decoration-none">Email us</a></p>
           </div>
         </div>
       </div>
 
-      <h2 class="h4 fw-bold mt-5 mb-3">Frequently asked</h2>
-      <div class="accordion" id="faq">
-        {faq.map((f, i) => (
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button class="accordion-button ${i === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target={`#faq-${i}`}>
-                {f.q}
-              </button>
-            </h2>
-            <div id={`faq-${i}`} class={`accordion-collapse collapse ${i === 0 ? 'show' : ''}`} data-bs-parent="#faq">
-              <div class="accordion-body">{f.a}</div>
-            </div>
+      <div class="row justify-content-center mt-5">
+        <div class="col-lg-8">
+          <h2 class="h4 fw-bold mb-3">Frequently asked</h2>
+          <div class="accordion" id="faq">
+            {faq.map((f, i) => (
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button ${i === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target={`#faq-${i}`}>{f.q}</button>
+                </h2>
+                <div id={`faq-${i}`} class={`accordion-collapse collapse ${i === 0 ? 'show' : ''}`} data-bs-parent="#faq">
+                  <div class="accordion-body">{f.a}</div>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+          <p class="small muted mt-4 mb-0">Prices: Adult CPR/AED $45, First Aid/CPR w/ AED $55, BLS $60, All Ages $45, Pediatric First Aid $30, Pediatric CPR/AED $35 per person. Group discounts at 6+. Full terms and payment details are confirmed at booking.</p>
+        </div>
       </div>
-
-      <p class="small muted mt-4">Prices: Adult CPR/AED $45, First Aid/CPR w/ AED $55, BLS $60, All Ages $45, Pediatric First Aid $30, Pediatric CPR/AED $35 per person. Group discounts at 6+. Full terms and payment details are confirmed at booking.</p>
     </div>
   </section>
+
+  <script>
+    const todayISO = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
+    const dateInputs = document.getElementById('dateInputs');
+    const addBtn = document.getElementById('addDate');
+    const resultEl = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function seedDates(){
+      dateInputs.replaceChildren();
+      addBtn.disabled = false;
+      for (let i = 0; i < 2; i++) addDate();
+      syncMins();
+    }
+    function addDate(){
+      const list = dateInputs.querySelectorAll('.date-pick');
+      if (list.length >= 4) { addBtn.disabled = true; return; }
+      const wrap = document.createElement('div');
+      wrap.className = 'col-md-6 col-sm-12';
+      const inp = document.createElement('input');
+      inp.type = 'date'; inp.className = 'form-control date-in date-pick'; inp.required = true;
+      wrap.appendChild(inp);
+      dateInputs.appendChild(wrap);
+      inp.setAttribute('aria-label', 'Preferred date ' + dateInputs.querySelectorAll('.date-pick').length);
+      syncMins();
+    }
+    function syncMins(){
+      dateInputs.querySelectorAll('.date-pick').forEach(el => { el.min = todayISO(); });
+    }
+    seedDates();
+    addBtn.addEventListener('click', addDate);
+
+    function el(tag, cls, text){
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function showError(msg){
+      resultEl.hidden = false;
+      resultEl.className = 'result error mt-4 p-4';
+      resultEl.replaceChildren();
+      resultEl.appendChild(el('span', 'pill-error', 'Could not submit'));
+      const p = el('p', 'mb-0 mt-2', msg);
+      resultEl.appendChild(p);
+    }
+    function renderResult(d){
+      const confirmed = d.status === 'confirmed';
+      resultEl.hidden = false;
+      resultEl.className = 'result ' + (confirmed ? 'confirmed' : 'proposing') + ' mt-4 p-4';
+      resultEl.replaceChildren();
+
+      const head = document.createElement('div');
+      head.className = 'd-flex flex-wrap gap-2 align-items-center mb-2';
+      head.appendChild(el('span', confirmed ? 'pill-confirmed' : 'pill-proposing', confirmed ? 'Confirmed' : 'Filling — awaiting confirmation'));
+      head.appendChild(el('span', 'muted small', 'Request #' + d.booking_id));
+      resultEl.appendChild(head);
+
+      const ul = document.createElement('ul');
+      ul.className = 'mb-2';
+      const items = [
+        d.course_name + ' — ' + d.group_size + ' people',
+        'Class: ' + d.class_date + ', ' + d.start_time + '–' + d.end_time + ' (full day)',
+        'Total: $' + Number(d.quoted_total).toFixed(2),
+        'Interest so far: ' + d.projected_interest + ' · Cutoff to confirm: ' + d.cutoff_date,
+      ];
+      items.forEach(t => ul.appendChild(el('li', null, t)));
+      if (d.second_trainer) {
+        const li = el('li', 'text-warning', 'Needs a second trainer for this window.');
+        ul.appendChild(li);
+      }
+      resultEl.appendChild(ul);
+
+      resultEl.appendChild(el('p', 'mb-2', String(d.next_action)));
+
+      if (d.payment_url && String(d.payment_url).startsWith('https://')) {
+        const a = document.createElement('a');
+        a.className = 'btn-crs mt-3';
+        a.href = d.payment_url;
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Pay $' + Number(d.quoted_total).toFixed(2);
+        resultEl.appendChild(a);
+      } else {
+        resultEl.appendChild(el('p', 'mt-3 mb-0', "We'll email a simple payment link for the full $" + Number(d.quoted_total).toFixed(2) + '.'));
+      }
+
+      const note = el('p', 'small muted mt-2 mb-0', 'Confirmation, invoice, and calendar details are on their way via email' + (d.n8n_sent ? ' (automation triggered)' : '') + '.');
+      resultEl.appendChild(note);
+    }
+
+    document.getElementById('schedForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const dates = [...dateInputs.querySelectorAll('.date-pick')].map(i => i.value).filter(Boolean);
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const missing = [];
+      if (!name) missing.push('your name');
+      if (!email) missing.push('an email');
+      if (dates.length < 1) missing.push('a preferred date');
+      if (missing.length) { showError('Please provide ' + missing.join(', ') + '.'); return; }
+      const payload = {
+        course: document.getElementById('course').value,
+        group_size: parseInt(document.getElementById('group_size').value, 10),
+        preferred_dates: dates,
+        name, email, phone,
+      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking…';
+      resultEl.hidden = false;
+      resultEl.className = 'result mt-4 p-4';
+      resultEl.replaceChildren();
+      resultEl.appendChild(el('p', 'muted mb-0', 'Checking availability…'));
+      try {
+        const r = await fetch('/api/schedule/request', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        const data = await r.json();
+        if (!r.ok) { showError(data.detail || 'Could not check availability.'); return; }
+        renderResult(data);
+      } catch (err) {
+        showError('Could not reach the scheduler. Please call or email us.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Check availability & request';
+      }
+    });
+  </script>
 </BaseLayout>
