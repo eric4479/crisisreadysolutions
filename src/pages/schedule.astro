@@ -231,6 +231,7 @@ const schema = {
     }
     seedDates();
     addBtn.addEventListener('click', addDate);
+    ['#rangeStart','#rangeEnd','#dowStart','#dowEnd'].forEach(s => { const e = document.querySelector(s); if (e) e.min = todayISO(); });
 
     let dmode = 'specific';
     function currentDmode(){ return dmode; }
@@ -279,6 +280,9 @@ const schema = {
         'Interest so far: ' + d.projected_interest + ' · Cutoff to confirm: ' + d.cutoff_date,
       ];
       items.forEach(t => ul.appendChild(el('li', null, t)));
+      if (d.group_discount) {
+        ul.appendChild(el('li', 'text-success', 'Group discount applies (' + d.group_size + ' people — 6+).'));
+      }
       if (d.second_trainer) {
         const li = el('li', 'text-warning', 'Needs a second trainer for this window.');
         ul.appendChild(li);
@@ -291,7 +295,10 @@ const schema = {
         const ul2 = document.createElement('ul'); ul2.className = 'small mb-0';
         d.date_options.slice(0, 8).forEach(o => {
           const li = document.createElement('li');
-          li.textContent = (o.date === d.class_date ? '★ ' : '') + o.date + ' — ' + o.projected_interest + ' interested' + (o.can_run ? ' (can run)' : '');
+          let bits = (o.date === d.class_date ? '★ ' : '') + o.date + ' — ' + o.projected_interest + ' interested';
+          if (o.can_run) bits += ' (can run)';
+          if (o.can_confirm !== undefined) bits += ' · confirm by ' + o.cutoff + (o.can_confirm ? '' : ' (cutoff passed)');
+          li.textContent = bits;
           if (o.date === d.class_date) li.className = 'fw-semibold';
           ul2.appendChild(li);
         });
