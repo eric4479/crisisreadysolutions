@@ -43,7 +43,7 @@ import '../styles/calendar.css';
       <h2 data-course></h2>
       <p class="session-when" data-when></p>
       <p class="hint" data-rate></p>
-      <form data-book>
+      <form data-book novalidate>
         <h3>Book this class</h3>
         <label>Organization <input name="org" required maxlength="120" /></label>
         <label>Your name <input name="contact" required maxlength="120" /></label>
@@ -160,8 +160,10 @@ import '../styles/calendar.css';
       const form = article.querySelector('form');
       const people = form.elements.namedItem('people');
       people.max = String(Math.max(1, spots));
-      if (spots <= 0) { form.hidden=true; form.style.display='none'; return article; 
-      }
+      if (spots <= 0) {
+              const fullBtn = form.querySelector('button'); fullBtn.disabled = true; fullBtn.textContent = 'Class full';
+              form.querySelector('[data-result]').textContent = 'This class is full. Request on-site training or check back for a new date.';
+            }
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const result = form.querySelector('[data-result]');
@@ -195,7 +197,7 @@ import '../styles/calendar.css';
 
     function renderList() {
       list.replaceChildren();
-      const items = matches().filter(s=>state.day ? s.date===state.day : state.all || s.date.startsWith(iso(state.view).slice(0,7)));
+      const items = state.day ? matches().filter((s) => s.date === state.day) : matches();
       summary.textContent = items.length ? items.length + ' class' + (items.length === 1 ? '' : 'es') + ' shown' : 'No classes match those filters.';
       if (!items.length) {
         const p = document.createElement('p');
