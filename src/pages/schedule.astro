@@ -5,7 +5,7 @@ import '../styles/calendar.css';
 <BaseLayout title="Schedule training | Crisis Ready Solutions" description="Browse the Crisis Ready Solutions class calendar for on-site group CPR, AED and First Aid training in Central Florida. Book seats, apply a discount code, and pay by check or phone.">
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Class calendar</p>
+      <p class="eyebrow">Class calendar · Demo dates only — use sample details</p>
       <h1>Find a class that fits your team</h1>
       <p class="lead">Pick a date on the calendar, see seats left, and book directly. Classes are built for about 12 people so everyone gets hands-on time. We assign the instructor; you choose the people and the date.</p>
       <p class="hint">No class on the calendar? <a href="/book/">Request on-site training</a> and we'll bring it to your workplace.</p>
@@ -43,7 +43,7 @@ import '../styles/calendar.css';
       <h2 data-course></h2>
       <p class="session-when" data-when></p>
       <p class="hint" data-rate></p>
-      <form data-book novalidate>
+      <form data-book>
         <h3>Book this class</h3>
         <label>Organization <input name="org" required maxlength="120" /></label>
         <label>Your name <input name="contact" required maxlength="120" /></label>
@@ -96,11 +96,10 @@ import '../styles/calendar.css';
       return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' \u00b7 ' + time + ' ET';
     }
 
-    function visible() {
+    function matches() {
       return state.sessions.filter((s) =>
         (state.city === 'all' || s.city === state.city) &&
-        (state.course === 'all' || s.course === state.course) &&
-        (!state.day || s.date === state.day)
+        (state.course === 'all' || s.course === state.course)
       );
     }
 
@@ -132,16 +131,16 @@ import '../styles/calendar.css';
           cell.setAttribute('role', 'gridcell');
           if (day === null) { cell.className = 'day empty'; row.append(cell); continue; }
           const date = iso(new Date(year, month, day));
-          const daySessions = state.sessions.filter((s) => s.date === date);
+          const daySessions = matches().filter((s) => s.date === date);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'day' + (state.day === date ? ' selected' : '') + (daySessions.length ? ' has-classes' : '');
-          btn.dataset.day = date;
+          btn.dataset.day = date; btn.disabled=!daySessions.length; btn.setAttribute('aria-pressed',String(state.day===date));
           btn.innerHTML = '<span class="day-num">' + day + '</span>' + daySessions.slice(0, 3).map((s) => {
             const spots = Number(s.spots);
             return '<span class="chip' + (spots <= 0 ? ' full' : spots <= 4 ? ' fast' : '') + '">' + s.time + ' ' + (SHORT[s.course] ?? s.course) + ' \u00b7 ' + spots + ' left</span>';
           }).join('') + (daySessions.length > 3 ? '<span class="chip">+' + (daySessions.length - 3) + ' more</span>' : '');
-          btn.addEventListener('click', () => { state.day = state.day === date ? null : date; render(); });
+          btn.addEventListener('click', () => { state.day = state.day === date ? null : date; render(); calendar.querySelector(`[data-day="${date}"]`).focus(); });
           cell.append(btn);
           row.append(cell);
         }
@@ -161,16 +160,12 @@ import '../styles/calendar.css';
       const form = article.querySelector('form');
       const people = form.elements.namedItem('people');
       people.max = String(Math.max(1, spots));
-      if (spots <= 0) {
-        const btn = form.querySelector('button');
-        btn.disabled = true;
-        btn.textContent = 'Class full';
-        form.querySelector('[data-result]').textContent = 'This class is full. Request on-site training or check back for a new date.';
+      if (spots <= 0) { form.hidden=true; form.style.display='none'; return article; 
       }
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const result = form.querySelector('[data-result]');
-        result.textContent = 'Saving your request\u2026';
+        const submit=form.querySelector('button');if(submit.disabled)return;submit.disabled=true;result.textContent = 'Saving your request\u2026';
         try {
           const res = await fetch('/api/bookings', {
             method: 'POST',
@@ -190,9 +185,9 @@ import '../styles/calendar.css';
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Could not save your request');
           result.textContent = 'Saved. Estimate: ' + money(data.amount_cents) + (data.code ? ' (code ' + data.code + ' applied)' : '') + '. No online payment is taken yet: please pay by check or call (740) 334-7077 to arrange payment, and we will confirm the instructor and date.';
-          if (data.checkout_url) window.location.assign(data.checkout_url);
+          submit.textContent='Request saved';s.spots-=Number(people.value);article.querySelector('[data-spots]').textContent=s.spots+' seats left';renderCalendar(); if (data.checkout_url) window.location.assign(data.checkout_url);
         } catch (error) {
-          result.textContent = error.message || 'Could not save your request.';
+          submit.disabled=false;result.textContent = error.message || 'Could not save your request.';
         }
       });
       return article;
@@ -200,7 +195,7 @@ import '../styles/calendar.css';
 
     function renderList() {
       list.replaceChildren();
-      const items = visible();
+      const items = matches().filter(s=>state.day ? s.date===state.day : state.all || s.date.startsWith(iso(state.view).slice(0,7)));
       summary.textContent = items.length ? items.length + ' class' + (items.length === 1 ? '' : 'es') + ' shown' : 'No classes match those filters.';
       if (!items.length) {
         const p = document.createElement('p');
@@ -217,22 +212,23 @@ import '../styles/calendar.css';
     async function load() {
       const res = await fetch('/api/sessions');
       const data = await res.json();
-      state.sessions = data.sessions ?? [];
+      if(!res.ok) throw Error(); state.sessions=data.sessions.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       if (state.sessions.length) {
         const earliest = state.sessions.slice().sort((a, b) => a.date.localeCompare(b.date))[0].date;
-        state.view = new Date(earliest + 'T00:00:00Z');
+        state.view = new Date((state.sessions.find(x=>x.spots>0)?.date || earliest)+'T12:00:00');
       }
       if (filter.options.length === 1) [...new Set(state.sessions.map((s) => s.city))].sort().forEach((t) => filter.append(new Option(t, t)));
       if (courseFilter.options.length === 1) [...new Set(state.sessions.map((s) => s.course))].sort().forEach((c) => courseFilter.append(new Option(COURSES[c] ?? c, c)));
       render();
     }
 
-    document.getElementById('prev-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() - 1, 1); state.day = null; render(); });
-    document.getElementById('next-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 1); state.day = null; render(); });
-    document.getElementById('all-days').addEventListener('click', () => { state.day = null; render(); });
-    filter.addEventListener('change', () => { state.city = filter.value; render(); });
-    courseFilter.addEventListener('change', () => { state.course = courseFilter.value; render(); });
-    load();
+    document.getElementById('prev-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() - 1, 1); state.all=false; state.day = null; render(); });
+    document.getElementById('next-month').addEventListener('click', () => { state.view = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 1); state.all=false; state.day = null; render(); });
+    document.getElementById('all-days').addEventListener('click', () => { state.all=true; state.day = null; render(); });
+    filter.addEventListener('change', () => { state.city = filter.value; jump(); });
+    courseFilter.addEventListener('change', () => { state.course = courseFilter.value; jump(); });
+    function jump(){state.day=null;state.all=false;const a=matches();const first=a.find(x=>x.spots>0)||a[0];if(first)state.view=new Date(first.date+'T12:00:00');render()}
+    load().catch(()=>summary.textContent='Calendar unavailable. Please reload or call (740) 334-7077.');
   </script>
 </BaseLayout>
 
