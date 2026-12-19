@@ -60,3 +60,11 @@ npm run gate                                    # axe + layout + assets + sitema
 - Organizer authentication replacing `localStorage`, with server-side plans.
 - Renewal reminders on a schedule, with unsubscribe and audit logging.
 - All of the above covered by integration tests, plus the existing gate still at zero blocking findings.
+## Current state (2026-12-18)
+- Branch `preview/group-training`; latest commit `684c967`. `main` = `b9a3821`, untouched. Production `crisisreadysolutions.com` still serves the old site.
+- `/schedule/`: month calendar (opens on earliest class month), day filter, city/course filters, seats left, full/filling-fast states, booking with TEAM5/FILL10 and check/phone/invoice. Full classes show "Class full" with a message.
+- `/admin/`: add classes, list bookings (amount, status, payment preference).
+- Server: `/opt/crs-preview-server.py` (copy of `server/preview_server.py`), SQLite `/var/lib/crs-preview/plans.db`, port 4379, tunnel to preview domain.
+- QA: 5/5 unit, calendar PASS, booking PASS, gate PASS (0 axe, 0 broken, 0 overflow). Perf ~109 KB on /schedule/.
+- Test harness: `tools/webgate/*` (calendar, schedule, organizer, perf, webgate). Tests create their own sessions to avoid exhausting seats.
+- Waiting on: real class dates/times, deposit vs full, processor keys (optional), mailing address for checks.
